@@ -61,7 +61,7 @@ func (m *FormatModule) OpenCodeAPI(inputPath, outputPath string) error {
 	return nil
 }
 
-// Reformat opencode models JSON file (sort keys alphabetically, pretty-print with 2-space indent).
+// Reformat opencode models JSON file.
 func (m *FormatModule) OpenCodeModels(inputPath, outputPath string) error {
 	m.logger.Info().Str("path", inputPath).Msg("Loading models...")
 	modelsData, err := os.ReadFile(inputPath)
@@ -77,7 +77,7 @@ func (m *FormatModule) OpenCodeModels(inputPath, outputPath string) error {
 	m.logger.Info().Int("count", len(models)).Msg("Loaded models.")
 
 	m.logger.Info().Str("path", outputPath).Msg("Writing formatted models...")
-	outputData, err := json.MarshalIndent(models, "", "  ")
+	outputData, err := marshalCompactArrays(models, "  ")
 	if err != nil {
 		return fmt.Errorf("failed to marshal models: %w", err)
 	}
