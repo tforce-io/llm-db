@@ -4,7 +4,6 @@
 package engine
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -31,7 +30,7 @@ func NewFormatModule(logger zerolog.Logger, cmdName string) *FormatModule {
 	}
 }
 
-// Reformat opencode api JSON file (sort keys alphabetically, pretty-print with 2-space indent).
+// Reformat opencode api JSON file.
 func (m *FormatModule) OpenCodeAPI(inputPath, outputPath string) error {
 	m.logger.Info().Str("path", inputPath).Msg("Loading API...")
 	apiData, err := os.ReadFile(inputPath)
@@ -47,7 +46,7 @@ func (m *FormatModule) OpenCodeAPI(inputPath, outputPath string) error {
 	m.logger.Info().Int("count", len(api)).Msg("Loaded API.")
 
 	m.logger.Info().Str("path", outputPath).Msg("Writing formatted API...")
-	outputData, err := json.MarshalIndent(api, "", "  ")
+	outputData, err := marshalCompactArrays(api, "  ", true)
 	if err != nil {
 		return fmt.Errorf("failed to marshal API: %w", err)
 	}
@@ -77,7 +76,7 @@ func (m *FormatModule) OpenCodeModels(inputPath, outputPath string) error {
 	m.logger.Info().Int("count", len(models)).Msg("Loaded models.")
 
 	m.logger.Info().Str("path", outputPath).Msg("Writing formatted models...")
-	outputData, err := marshalCompactArrays(models, "  ")
+	outputData, err := marshalCompactArrays(models, "  ", true)
 	if err != nil {
 		return fmt.Errorf("failed to marshal models: %w", err)
 	}
@@ -113,9 +112,9 @@ func FormatCmd() *cobra.Command {
 			m.logError(m.OpenCodeModels(flags.Input, flags.Output))
 		},
 	}
-
 	opencodeModelsCmd.Flags().String("input", opencodeModelsPath, "Input JSON file path")
 	opencodeModelsCmd.Flags().String("output", opencodeModelsPath, "Output JSON file path")
+	rootCmd.AddCommand(opencodeModelsCmd)
 
 	opencodeAPICmd := &cobra.Command{
 		Use:   "opencode-api",
@@ -127,11 +126,8 @@ func FormatCmd() *cobra.Command {
 			m.logError(m.OpenCodeAPI(flags.Input, flags.Output))
 		},
 	}
-
 	opencodeAPICmd.Flags().String("input", opencodeAPIPath, "Input JSON file path")
 	opencodeAPICmd.Flags().String("output", opencodeAPIPath, "Output JSON file path")
-
-	rootCmd.AddCommand(opencodeModelsCmd)
 	rootCmd.AddCommand(opencodeAPICmd)
 	return rootCmd
 }

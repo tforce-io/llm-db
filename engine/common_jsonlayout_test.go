@@ -10,9 +10,10 @@ import (
 
 func TestMarshalCompactArrays(t *testing.T) {
 	tests := []struct {
-		name  string
-		input any
-		want  string
+		name       string
+		input      any
+		escapeHTML bool
+		want       string
 	}{
 		{
 			name: "keeps scalar arrays on one line",
@@ -129,18 +130,36 @@ func TestMarshalCompactArrays(t *testing.T) {
 `,
 		},
 		{
-			name:  "escapes HTML characters as encoding/json does",
-			input: map[string]string{"name": "Weights & Biases <W&B>"},
+			name:       "escapes HTML characters as encoding/json does",
+			input:      map[string]string{"name": "Weights & Biases <W&B>"},
+			escapeHTML: true,
 			want: `{
   "name": "Weights \u0026 Biases \u003cW\u0026B\u003e"
 }
 `,
 		},
+		{
+			name:  "keeps HTML characters raw when not escaping, also in raw messages",
+			input: map[string]json.RawMessage{"b": json.RawMessage(`{"url":"a?x=1&y=<2>","n":4e-7}`), "a": json.RawMessage(`[1]`)},
+			want: `{
+  "a": [1],
+  "b": {
+    "url": "a?x=1&y=<2>",
+    "n": 4e-7
+  }
+}
+`,
+		},
+		{
+			name:  "ends a top-level scalar with one newline",
+			input: "x",
+			want:  "\"x\"\n",
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := marshalCompactArrays(tt.input, "  ")
+			got, err := marshalCompactArrays(tt.input, "  ", tt.escapeHTML)
 
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
@@ -156,7 +175,7 @@ func TestMarshalCompactArrays(t *testing.T) {
 }
 
 func TestMarshalCompactArraysRejectsInvalidJSON(t *testing.T) {
-	got, err := marshalCompactArrays(json.RawMessage(`{"a":`), "  ")
+	got, err := marshalCompactArrays(json.RawMessage(`{"a":`), "  ", true)
 
 	if err == nil {
 		t.Fatal("expected an error for invalid JSON")

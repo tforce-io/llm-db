@@ -3,15 +3,22 @@
 
 package engine
 
-import "encoding/json"
+import (
+	"bytes"
+	"encoding/json"
+)
 
 // Marshals v like json.MarshalIndent, but keeps arrays of scalars on one line, opens arrays of
 // objects on their key's line ("[{"), and ends with a newline; encoding/json has no option for it.
-func marshalCompactArrays(v any, indent string) ([]byte, error) {
-	compact, err := json.Marshal(v)
-	if err != nil {
+// escapeHTML acts as json.Encoder.SetEscapeHTML, also inside json.RawMessage values.
+func marshalCompactArrays(v any, indent string, escapeHTML bool) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(escapeHTML)
+	if err := enc.Encode(v); err != nil {
 		return nil, err
 	}
+	compact := bytes.TrimSuffix(buf.Bytes(), []byte{'\n'}) // Encode appends a newline
 
 	w := compactArrayWriter{src: compact, dst: make([]byte, 0, len(compact)*2), indent: indent}
 	w.writeValue(0)
