@@ -600,22 +600,22 @@ func TestBuildOpenCodeV2ConfigProviderSettings(t *testing.T) {
 
 	cases := []struct {
 		name        string
-		ollamaURL   string
-		ollamaKey   string
+		localaiURL  string
+		localaiKey  string
 		wantBaseURL string
 		wantApiKey  string
 	}{
 		{
 			name:        "provider URI used when no override",
-			ollamaURL:   "",
-			ollamaKey:   "",
+			localaiURL:  "",
+			localaiKey:  "",
 			wantBaseURL: "http://localhost:9999/v1",
 			wantApiKey:  "",
 		},
 		{
 			name:        "override URL and API key replace provider URI",
-			ollamaURL:   "http://override:8080/v1",
-			ollamaKey:   "sk-key",
+			localaiURL:  "http://override:8080/v1",
+			localaiKey:  "sk-key",
 			wantBaseURL: "http://override:8080/v1",
 			wantApiKey:  "sk-key",
 		},
@@ -623,7 +623,7 @@ func TestBuildOpenCodeV2ConfigProviderSettings(t *testing.T) {
 
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
-			cfg := m.buildOpenCodeV2Config(models, providers, tt.ollamaURL, tt.ollamaKey, "", "")
+			cfg := m.buildOpenCodeV2Config(models, providers, tt.localaiURL, tt.localaiKey, "", "")
 
 			localProvider := cfg.Providers["localai"]
 			if localProvider.Package != "@ai-sdk/openai-compatible" {

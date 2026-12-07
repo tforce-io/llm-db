@@ -4,7 +4,6 @@
 package engine
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -62,7 +61,7 @@ func (m *ExportModule) Bifrost() error {
 	}
 
 	m.logger.Info().Str("path", bifrostOutputPath).Msg("Writing bifrost models...")
-	outputData, err := json.MarshalIndent(bModels, "", "  ")
+	outputData, err := marshalCompactArrays(bModels, "  ", true)
 	if err != nil {
 		return fmt.Errorf("failed to marshal models: %w", err)
 	}
@@ -155,7 +154,7 @@ func (m *ExportModule) buildBifrostModel(model llmdb.Model, deployKey string, de
 }
 
 // Export LLMDB models into OpenCode config with v2 format as the default.
-func (m *ExportModule) OpenCode(ollamaURL, ollamaApiKey, bifrostURL, bifrostApiKey string, updateGlobalConfig, useV1Format bool) error {
+func (m *ExportModule) OpenCode(localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string, updateGlobalConfig, useV1Format bool) error {
 	m.logger.Info().Msg("Loading models...")
 	modelsData, err := os.ReadFile(modelsPath)
 	if err != nil {
@@ -184,9 +183,9 @@ func (m *ExportModule) OpenCode(ollamaURL, ollamaApiKey, bifrostURL, bifrostApiK
 
 	var cfg any
 	if useV1Format {
-		cfg = m.buildOpenCodeConfig(models, providers, ollamaURL, ollamaApiKey, bifrostURL, bifrostApiKey)
+		cfg = m.buildOpenCodeConfig(models, providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey)
 	} else {
-		cfg = m.buildOpenCodeV2Config(models, providers, ollamaURL, ollamaApiKey, bifrostURL, bifrostApiKey)
+		cfg = m.buildOpenCodeV2Config(models, providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey)
 	}
 
 	m.logger.Info().Str("dir", outputDir).Msg("Creating output directory...")
@@ -195,7 +194,7 @@ func (m *ExportModule) OpenCode(ollamaURL, ollamaApiKey, bifrostURL, bifrostApiK
 	}
 
 	m.logger.Info().Str("path", openCodeOutputPath).Msg("Writing opencode config...")
-	outputData, err := json.MarshalIndent(cfg, "", "  ")
+	outputData, err := marshalCompactArrays(cfg, "  ", true)
 	if err != nil {
 		return fmt.Errorf("failed to marshal config: %w", err)
 	}
@@ -233,7 +232,7 @@ func (m *ExportModule) OpenCode(ollamaURL, ollamaApiKey, bifrostURL, bifrostApiK
 }
 
 // Return whole configuration for given OpenCode.
-func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmdb.Providers, ollamaURL, ollamaApiKey, bifrostURL, bifrostApiKey string) *opencode.RootConfig {
+func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmdb.Providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string) *opencode.RootConfig {
 	cfg := &opencode.RootConfig{
 		Schema:       "https://opencode.ai/config.json",
 		SmallModel:   "opencode/big-pickle",
@@ -277,18 +276,18 @@ func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmd
 		}
 	}
 
-	if ollamaP, ok := providers.Providers["localai"]; ok {
-		localProvider.Name = ollamaP.Name
-		localProvider.NPM = ollamaP.NPM
+	if localaiP, ok := providers.Providers["localai"]; ok {
+		localProvider.Name = localaiP.Name
+		localProvider.NPM = localaiP.NPM
 		opts := &opencode.ProviderOptions{}
-		if ollamaP.URI != "" {
-			opts.BaseUrl = ollamaP.URI
+		if localaiP.URI != "" {
+			opts.BaseUrl = localaiP.URI
 		}
-		if ollamaURL != "" {
-			opts.BaseUrl = ollamaURL
+		if localaiURL != "" {
+			opts.BaseUrl = localaiURL
 		}
-		if ollamaApiKey != "" {
-			opts.ApiKey = ollamaApiKey
+		if localaiApiKey != "" {
+			opts.ApiKey = localaiApiKey
 		}
 		if opts.BaseUrl != "" || opts.ApiKey != "" {
 			localProvider.Options = opts
@@ -355,7 +354,7 @@ func (m *ExportModule) buildOpenCodeModel(model llmdb.Model, deployment *llmdb.D
 }
 
 // Return whole configuration for given OpenCode in v2 format.
-func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *llmdb.Providers, ollamaURL, ollamaApiKey, bifrostURL, bifrostApiKey string) *v2.RootConfig {
+func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *llmdb.Providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string) *v2.RootConfig {
 	cfg := &v2.RootConfig{
 		Schema:       "https://opencode.ai/config.json",
 		DefaultAgent: "plan",
@@ -398,18 +397,18 @@ func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *ll
 		}
 	}
 
-	if ollamaP, ok := providers.Providers["localai"]; ok {
-		localProvider.Name = ollamaP.Name
-		localProvider.Package = ollamaP.NPM
+	if localaiP, ok := providers.Providers["localai"]; ok {
+		localProvider.Name = localaiP.Name
+		localProvider.Package = localaiP.NPM
 		settings := map[string]any{}
-		if ollamaP.URI != "" {
-			settings["baseURL"] = ollamaP.URI
+		if localaiP.URI != "" {
+			settings["baseURL"] = localaiP.URI
 		}
-		if ollamaURL != "" {
-			settings["baseURL"] = ollamaURL
+		if localaiURL != "" {
+			settings["baseURL"] = localaiURL
 		}
-		if ollamaApiKey != "" {
-			settings["apiKey"] = ollamaApiKey
+		if localaiApiKey != "" {
+			settings["apiKey"] = localaiApiKey
 		}
 		if len(settings) > 0 {
 			localProvider.Settings = settings
@@ -557,15 +556,15 @@ func ExportCmd() *cobra.Command {
 			logger := InitApp()
 			flags := ParseExportFlags(cmd, args)
 			m := NewExportModule(logger, "opencode")
-			m.logError(m.OpenCode(flags.OllamaURL, flags.OllamaApiKey, flags.BifrostURL, flags.BifrostApiKey, flags.UpdateConfig, flags.UseV1Format))
+			m.logError(m.OpenCode(flags.LocalaiURL, flags.LocalaiApiKey, flags.BifrostURL, flags.BifrostApiKey, flags.UpdateConfig, flags.UseV1Format))
 		},
 	}
 
 	opencodeCmd.Flags().String("bifrost-api-key", "", "API key for Bifrost provider (envvar: BIFROST_API_KEY)")
 	opencodeCmd.Flags().String("bifrost-url", "", "Override Bifrost provider base URL (envvar: BIFROST_URL)")
 	opencodeCmd.Flags().String("env-file", "", "Path to .env file")
-	opencodeCmd.Flags().String("ollama-api-key", "", "API key for Ollama provider (envvar: OLLAMA_API_KEY)")
-	opencodeCmd.Flags().String("ollama-url", "", "Override Ollama provider base URL (envvar: OLLAMA_URL)")
+	opencodeCmd.Flags().String("localai-api-key", "", "API key for LocalAI provider (envvar: LOCALAI_API_KEY)")
+	opencodeCmd.Flags().String("localai-url", "", "Override LocalAI provider base URL (envvar: LOCALAI_URL)")
 	opencodeCmd.Flags().BoolP("deploy", "u", false, "Update global OpenCode config file")
 	opencodeCmd.Flags().Bool("v1", false, "Export in OpenCode v1 config format")
 
@@ -578,8 +577,8 @@ type ExportFlags struct {
 	BifrostApiKey string
 	BifrostURL    string
 	EnvFile       string
-	OllamaApiKey  string
-	OllamaURL     string
+	LocalaiApiKey string
+	LocalaiURL    string
 	UpdateConfig  bool
 	UseV1Format   bool
 }
@@ -589,24 +588,24 @@ func ParseExportFlags(cmd *cobra.Command, args []string) *ExportFlags {
 	bifrostApiKey, _ := cmd.Flags().GetString("bifrost-api-key")
 	bifrostURL, _ := cmd.Flags().GetString("bifrost-url")
 	envFile, _ := cmd.Flags().GetString("env-file")
-	ollamaApiKey, _ := cmd.Flags().GetString("ollama-api-key")
-	ollamaURL, _ := cmd.Flags().GetString("ollama-url")
+	localaiApiKey, _ := cmd.Flags().GetString("localai-api-key")
+	localaiURL, _ := cmd.Flags().GetString("localai-url")
 	updateConfig, _ := cmd.Flags().GetBool("deploy")
 	useV1Format, _ := cmd.Flags().GetBool("v1")
 
 	if hasEnv := loadEnvFile(envFile, true); hasEnv {
 		resolveEnvVar("BIFROST_API_KEY", &bifrostApiKey)
 		resolveEnvVar("BIFROST_URL", &bifrostURL)
-		resolveEnvVar("OLLAMA_API_KEY", &ollamaApiKey)
-		resolveEnvVar("OLLAMA_URL", &ollamaURL)
+		resolveEnvVar("LOCALAI_API_KEY", &localaiApiKey)
+		resolveEnvVar("LOCALAI_URL", &localaiURL)
 	}
 
 	return &ExportFlags{
 		BifrostApiKey: bifrostApiKey,
 		BifrostURL:    bifrostURL,
 		EnvFile:       envFile,
-		OllamaApiKey:  ollamaApiKey,
-		OllamaURL:     ollamaURL,
+		LocalaiApiKey: localaiApiKey,
+		LocalaiURL:    localaiURL,
 		UpdateConfig:  updateConfig,
 		UseV1Format:   useV1Format,
 	}
