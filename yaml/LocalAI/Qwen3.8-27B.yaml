@@ -1,5 +1,5 @@
 backend: llama-cpp
-context_size: 131072
+context_size: 163840
 flash_attention: true
 function:
   automatic_tool_parsing_fallback: true
@@ -10,7 +10,7 @@ known_usecases:
 mmap: true
 name: qwen3.8-27b
 parameters:
-  model: Qwen3.8-27B/unsloth-Qwen3.8-27B-Q8_0.gguf
+  model: Qwen3.8-27B/unsloth-Qwen-Qwen3.8-27B-Q8_0.gguf
   temperature: 0.7
   top_k: 20
   top_p: 0.95
