@@ -43,14 +43,14 @@ func TestModelEntryFields(t *testing.T) {
 		t.Fatalf("failed to load models: %v", err)
 	}
 
-	model := models["zhipuai/glm-4.6v"]
+	model := models["zhipuai/glm-5.3"]
 
-	if model.ID != "zhipuai/glm-4.6v" {
-		t.Errorf("expected ID 'zhipuai/glm-4.6v', got '%s'", model.ID)
+	if model.ID != "zhipuai/glm-5.3" {
+		t.Errorf("expected ID 'zhipuai/glm-5.3', got '%s'", model.ID)
 	}
 
-	if model.Name != "GLM-4.6V" {
-		t.Errorf("expected name 'GLM-4.6V', got '%s'", model.Name)
+	if model.Name != "GLM-5.3" {
+		t.Errorf("expected name 'GLM-5.3', got '%s'", model.Name)
 	}
 
 	if model.Family != "glm" {
@@ -81,8 +81,8 @@ func TestModelEntryFields(t *testing.T) {
 		t.Fatal("expected limit to be set")
 	}
 
-	if model.Limit.Context != 128000 {
-		t.Errorf("expected context limit 128000, got %d", model.Limit.Context)
+	if model.Limit.Context != 1000000 {
+		t.Errorf("expected context limit 1000000, got %d", model.Limit.Context)
 	}
 }
 
@@ -145,23 +145,5 @@ func TestBenchmarks(t *testing.T) {
 
 	if benchmark.Source == "" {
 		t.Error("expected source to be set")
-	}
-}
-
-func TestStructuredOutput(t *testing.T) {
-	data, err := os.ReadFile("../../json/refs/opencode/models.json")
-	if err != nil {
-		t.Fatalf("failed to read test file: %v", err)
-	}
-
-	models, err := LoadModels(data)
-	if err != nil {
-		t.Fatalf("failed to load models: %v", err)
-	}
-
-	model := models["zhipuai/glm-5.1"]
-
-	if !model.StructuredOutput {
-		t.Error("expected structured_output to be true")
 	}
 }

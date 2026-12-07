@@ -80,19 +80,19 @@ func TestModelFields(t *testing.T) {
 		t.Fatalf("failed to load API: %v", err)
 	}
 
-	provider := api["zhipuai"]
-	model := provider.Models["glm-5"]
+	provider := api["anthropic"]
+	model := provider.Models["claude-opus-5-5"]
 
-	if model.ID != "glm-5" {
-		t.Errorf("expected model ID 'glm-5', got '%s'", model.ID)
+	if model.ID != "claude-opus-5-5" {
+		t.Errorf("expected model ID 'claude-opus-5-5', got '%s'", model.ID)
 	}
 
-	if model.Name != "GLM-5" {
-		t.Errorf("expected model name 'GLM-5', got '%s'", model.Name)
+	if model.Name != "Claude Opus 5.5" {
+		t.Errorf("expected model name 'Claude Opus 5.5', got '%s'", model.Name)
 	}
 
-	if model.Family != "glm" {
-		t.Errorf("expected family 'glm', got '%s'", model.Family)
+	if model.Family != "claude-opus" {
+		t.Errorf("expected family 'claude-opus', got '%s'", model.Family)
 	}
 
 	if !model.Reasoning {
@@ -115,16 +115,16 @@ func TestModelFields(t *testing.T) {
 		t.Fatal("expected limit to be set")
 	}
 
-	if model.Limit.Context != 204800 {
-		t.Errorf("expected context limit 204800, got %d", model.Limit.Context)
+	if model.Limit.Context != 1000000 {
+		t.Errorf("expected context limit 1000000, got %d", model.Limit.Context)
 	}
 
 	if model.Cost == nil {
 		t.Fatal("expected cost to be set")
 	}
 
-	if model.Cost.Input != 1 {
-		t.Errorf("expected input cost 1, got %f", model.Cost.Input)
+	if model.Cost.Input != 4 {
+		t.Errorf("expected input cost 4, got %f", model.Cost.Input)
 	}
 }
 
@@ -139,8 +139,8 @@ func TestReasoningOptions(t *testing.T) {
 		t.Fatalf("failed to load API: %v", err)
 	}
 
-	provider := api["zhipuai"]
-	model := provider.Models["glm-5.2"]
+	provider := api["anthropic"]
+	model := provider.Models["claude-sonnet-5-5"]
 
 	if len(model.ReasoningOptions) == 0 {
 		t.Fatal("expected reasoning options")

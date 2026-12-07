@@ -8,25 +8,24 @@ import "encoding/json"
 type Models map[string]Model
 
 type Model struct {
-	ID               string      `json:"id"`
-	Name             string      `json:"name"`
-	Description      string      `json:"description"`
-	Family           string      `json:"family"`
-	Attachment       bool        `json:"attachment"`
-	Reasoning        bool        `json:"reasoning"`
-	ToolCall         bool        `json:"tool_call"`
-	StructuredOutput bool        `json:"structured_output"`
-	Temperature      bool        `json:"temperature"`
-	Knowledge        string      `json:"knowledge"`
-	ReleaseDate      string      `json:"release_date"`
-	LastUpdated      string      `json:"last_updated"`
-	OpenWeights      bool        `json:"open_weights"`
-	License          string      `json:"license"`
-	Modalities       *Modalities `json:"modalities"`
-	Limit            *Limit      `json:"limit"`
-	Weights          []Weight    `json:"weights"`
-	Benchmarks       []Benchmark `json:"benchmarks"`
-	Links            []Link      `json:"links"`
+	ID          string      `json:"id"`
+	Name        string      `json:"name"`
+	Description string      `json:"description"`
+	Family      string      `json:"family"`
+	Attachment  bool        `json:"attachment"`
+	Reasoning   bool        `json:"reasoning"`
+	ToolCall    bool        `json:"tool_call"`
+	Temperature bool        `json:"temperature"`
+	Knowledge   string      `json:"knowledge"`
+	ReleaseDate string      `json:"release_date"`
+	LastUpdated string      `json:"last_updated"`
+	OpenWeights bool        `json:"open_weights"`
+	License     string      `json:"license"`
+	Modalities  *Modalities `json:"modalities"`
+	Limit       *Limit      `json:"limit"`
+	Weights     []Weight    `json:"weights"`
+	Benchmarks  []Benchmark `json:"benchmarks"`
+	Links       []Link      `json:"links"`
 }
 
 type Modalities struct {
