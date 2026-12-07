@@ -8,10 +8,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	"github.com/rs/zerolog"
 	"github.com/spf13/cobra"
-	"github.com/tforceaio/llm-db/schema/opencode_cloud"
 )
 
 const (
@@ -35,117 +36,39 @@ func NewFormatModule(logger zerolog.Logger, cmdName string) *FormatModule {
 
 // Reformat a bifrost datasheet JSON file.
 func (m *FormatModule) BifrostDatasheet(inputPath, outputPath string) error {
-	m.logger.Info().Str("path", inputPath).Msg("Loading models...")
-	datasheetData, err := os.ReadFile(inputPath)
-	if err != nil {
-		return fmt.Errorf("failed to read %s: %w", inputPath, err)
-	}
-
-	// Raw models keep every field, field order, and number literal of the JSON.
-	var models map[string]json.RawMessage
-	if err := json.Unmarshal(datasheetData, &models); err != nil {
-		return fmt.Errorf("failed to parse models: %w", err)
-	}
-
-	m.logger.Info().Int("count", len(models)).Msg("Loaded models.")
-
-	m.logger.Info().Str("path", outputPath).Msg("Writing formatted models...")
-	outputData, err := marshalCompactArrays(models, "  ", false)
-	if err != nil {
-		return fmt.Errorf("failed to marshal models: %w", err)
-	}
-
-	if err := os.WriteFile(outputPath, outputData, 0644); err != nil {
-		return fmt.Errorf("failed to write %s: %w", outputPath, err)
-	}
-
-	absPath, _ := filepath.Abs(outputPath)
-	m.logger.Info().Str("path", absPath).Msg("Format complete.")
-	return nil
+	return m.formatRefsFile(inputPath, outputPath, false, nil)
 }
 
 // Reformat a bifrost model parameters JSON file.
 func (m *FormatModule) BifrostModelParameters(inputPath, outputPath string) error {
-	m.logger.Info().Str("path", inputPath).Msg("Loading models...")
-	modelParametersData, err := os.ReadFile(inputPath)
-	if err != nil {
-		return fmt.Errorf("failed to read %s: %w", inputPath, err)
-	}
-
-	// Raw models keep every field, field order, and number literal of the JSON.
-	var models map[string]json.RawMessage
-	if err := json.Unmarshal(modelParametersData, &models); err != nil {
-		return fmt.Errorf("failed to parse models: %w", err)
-	}
-
-	m.logger.Info().Int("count", len(models)).Msg("Loaded models.")
-
-	m.logger.Info().Str("path", outputPath).Msg("Writing formatted models...")
-	outputData, err := marshalCompactArrays(models, "  ", false)
-	if err != nil {
-		return fmt.Errorf("failed to marshal models: %w", err)
-	}
-
-	if err := os.WriteFile(outputPath, outputData, 0644); err != nil {
-		return fmt.Errorf("failed to write %s: %w", outputPath, err)
-	}
-
-	absPath, _ := filepath.Abs(outputPath)
-	m.logger.Info().Str("path", absPath).Msg("Format complete.")
-	return nil
+	return m.formatRefsFile(inputPath, outputPath, false, nil)
 }
 
-// Reformat opencode api JSON file.
+// Reformat opencode api JSON file; models of each provider are sorted by ID.
 func (m *FormatModule) OpenCodeAPI(inputPath, outputPath string) error {
-	m.logger.Info().Str("path", inputPath).Msg("Loading API...")
-	apiData, err := os.ReadFile(inputPath)
-	if err != nil {
-		return fmt.Errorf("failed to read %s: %w", inputPath, err)
-	}
-
-	api, err := opencode_cloud.LoadAPI(apiData)
-	if err != nil {
-		return fmt.Errorf("failed to parse API: %w", err)
-	}
-
-	m.logger.Info().Int("count", len(api)).Msg("Loaded API.")
-
-	m.logger.Info().Str("path", outputPath).Msg("Writing formatted API...")
-	outputData, err := marshalCompactArrays(api, "  ", true)
-	if err != nil {
-		return fmt.Errorf("failed to marshal API: %w", err)
-	}
-
-	if err := os.WriteFile(outputPath, outputData, 0644); err != nil {
-		return fmt.Errorf("failed to write %s: %w", outputPath, err)
-	}
-
-	absPath, _ := filepath.Abs(outputPath)
-	m.logger.Info().Str("path", absPath).Msg("Format complete.")
-	return nil
+	return m.formatRefsFile(inputPath, outputPath, true, sortProviderModels)
 }
 
 // Reformat opencode models JSON file.
 func (m *FormatModule) OpenCodeModels(inputPath, outputPath string) error {
-	m.logger.Info().Str("path", inputPath).Msg("Loading models...")
-	modelsData, err := os.ReadFile(inputPath)
+	return m.formatRefsFile(inputPath, outputPath, true, nil)
+}
+
+// Reads a refs JSON file, reformats it with formatRefs, and writes it to outputPath.
+func (m *FormatModule) formatRefsFile(inputPath, outputPath string, escapeHTML bool, rewriteEntry entryRewriter) error {
+	m.logger.Info().Str("path", inputPath).Msg("Loading entries...")
+	inputData, err := os.ReadFile(inputPath)
 	if err != nil {
 		return fmt.Errorf("failed to read %s: %w", inputPath, err)
 	}
 
-	models, err := opencode_cloud.LoadModels(modelsData)
+	outputData, entryCount, err := formatRefs(inputData, escapeHTML, rewriteEntry)
 	if err != nil {
-		return fmt.Errorf("failed to parse models: %w", err)
+		return fmt.Errorf("failed to format %s: %w", inputPath, err)
 	}
+	m.logger.Info().Int("count", entryCount).Msg("Formatted entries.")
 
-	m.logger.Info().Int("count", len(models)).Msg("Loaded models.")
-
-	m.logger.Info().Str("path", outputPath).Msg("Writing formatted models...")
-	outputData, err := marshalCompactArrays(models, "  ", true)
-	if err != nil {
-		return fmt.Errorf("failed to marshal models: %w", err)
-	}
-
+	m.logger.Info().Str("path", outputPath).Msg("Writing formatted entries...")
 	if err := os.WriteFile(outputPath, outputData, 0644); err != nil {
 		return fmt.Errorf("failed to write %s: %w", outputPath, err)
 	}
@@ -153,6 +76,64 @@ func (m *FormatModule) OpenCodeModels(inputPath, outputPath string) error {
 	absPath, _ := filepath.Abs(outputPath)
 	m.logger.Info().Str("path", absPath).Msg("Format complete.")
 	return nil
+}
+
+// Pretty-prints a refs JSON object and returns it with its entry count.
+// Entries stay raw JSON instead of a typed schema, so every field, field order, and number literal survives;
+// only top-level keys are sorted, and each entry is changed only by rewriteEntry, if not nil.
+// escapeHTML acts as in marshalCompactArrays.
+func formatRefs(data []byte, escapeHTML bool, rewriteEntry entryRewriter) ([]byte, int, error) {
+	var entries map[string]json.RawMessage
+	if err := json.Unmarshal(data, &entries); err != nil {
+		return nil, 0, fmt.Errorf("failed to parse entries: %w", err)
+	}
+
+	if rewriteEntry != nil {
+		for key, entry := range entries {
+			rewritten, err := rewriteEntry(entry)
+			if err != nil {
+				return nil, 0, fmt.Errorf("failed to rewrite entry %s: %w", key, err)
+			}
+			entries[key] = rewritten
+		}
+	}
+
+	formatted, err := marshalCompactArrays(entries, "  ", escapeHTML)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to marshal entries: %w", err)
+	}
+	return formatted, len(entries), nil
+}
+
+// entryRewriter rewrites one top-level entry of a refs JSON object.
+type entryRewriter func(entry json.RawMessage) (json.RawMessage, error)
+
+// Sorts the "models" member of an opencode api provider by model ID, in the byte order encoding/json uses for map keys.
+// Other members keep their order, and every value keeps its bytes.
+func sortProviderModels(provider json.RawMessage) (json.RawMessage, error) {
+	var members rawObject
+	if err := json.Unmarshal(provider, &members); err != nil {
+		return nil, fmt.Errorf("failed to parse provider: %w", err)
+	}
+
+	for i, member := range members {
+		if member.key != "models" {
+			continue
+		}
+		var models rawObject
+		if err := json.Unmarshal(member.value, &models); err != nil {
+			return nil, fmt.Errorf("failed to parse models: %w", err)
+		}
+		slices.SortStableFunc(models, func(a, b rawMember) int {
+			return strings.Compare(a.key, b.key)
+		})
+		sortedModels, err := models.MarshalJSON()
+		if err != nil {
+			return nil, fmt.Errorf("failed to marshal models: %w", err)
+		}
+		members[i].value = sortedModels
+	}
+	return members.MarshalJSON()
 }
 
 // Decorator to log error occurred when calling handlers.
