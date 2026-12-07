@@ -15,9 +15,10 @@ import (
 )
 
 const (
-	opencodeModelsPath   = "json/refs/opencode/models.json"
-	opencodeAPIPath      = "json/refs/opencode/api.json"
-	bifrostDatasheetPath = "json/refs/bifrost/datasheet.json"
+	opencodeModelsPath         = "json/refs/opencode/models.json"
+	opencodeAPIPath            = "json/refs/opencode/api.json"
+	bifrostDatasheetPath       = "json/refs/bifrost/datasheet.json"
+	bifrostModelParametersPath = "json/refs/bifrost/model-parameters.json"
 )
 
 // FormatModule handles reformatting of refs JSON files.
@@ -43,6 +44,37 @@ func (m *FormatModule) BifrostDatasheet(inputPath, outputPath string) error {
 	// Raw models keep every field, field order, and number literal of the JSON.
 	var models map[string]json.RawMessage
 	if err := json.Unmarshal(datasheetData, &models); err != nil {
+		return fmt.Errorf("failed to parse models: %w", err)
+	}
+
+	m.logger.Info().Int("count", len(models)).Msg("Loaded models.")
+
+	m.logger.Info().Str("path", outputPath).Msg("Writing formatted models...")
+	outputData, err := marshalCompactArrays(models, "  ", false)
+	if err != nil {
+		return fmt.Errorf("failed to marshal models: %w", err)
+	}
+
+	if err := os.WriteFile(outputPath, outputData, 0644); err != nil {
+		return fmt.Errorf("failed to write %s: %w", outputPath, err)
+	}
+
+	absPath, _ := filepath.Abs(outputPath)
+	m.logger.Info().Str("path", absPath).Msg("Format complete.")
+	return nil
+}
+
+// Reformat a bifrost model parameters JSON file.
+func (m *FormatModule) BifrostModelParameters(inputPath, outputPath string) error {
+	m.logger.Info().Str("path", inputPath).Msg("Loading models...")
+	modelParametersData, err := os.ReadFile(inputPath)
+	if err != nil {
+		return fmt.Errorf("failed to read %s: %w", inputPath, err)
+	}
+
+	// Raw models keep every field, field order, and number literal of the JSON.
+	var models map[string]json.RawMessage
+	if err := json.Unmarshal(modelParametersData, &models); err != nil {
 		return fmt.Errorf("failed to parse models: %w", err)
 	}
 
@@ -148,6 +180,20 @@ func FormatCmd() *cobra.Command {
 	bifrostDatasheetCmd.Flags().String("input", bifrostDatasheetPath, "Input JSON file path")
 	bifrostDatasheetCmd.Flags().String("output", bifrostDatasheetPath, "Output JSON file path")
 	rootCmd.AddCommand(bifrostDatasheetCmd)
+
+	bifrostModelParametersCmd := &cobra.Command{
+		Use:   "bifrost-model-parameters",
+		Short: "Reformat bifrost model-parameters.json (sort keys, pretty-print).",
+		Run: func(cmd *cobra.Command, args []string) {
+			logger := InitApp()
+			flags := ParseFormatFlags(cmd, args)
+			m := NewFormatModule(logger, "bifrost-model-parameters")
+			m.logError(m.BifrostModelParameters(flags.Input, flags.Output))
+		},
+	}
+	bifrostModelParametersCmd.Flags().String("input", bifrostModelParametersPath, "Input JSON file path")
+	bifrostModelParametersCmd.Flags().String("output", bifrostModelParametersPath, "Output JSON file path")
+	rootCmd.AddCommand(bifrostModelParametersCmd)
 
 	opencodeModelsCmd := &cobra.Command{
 		Use:   "opencode-models",
