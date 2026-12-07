@@ -4,6 +4,7 @@
 package engine
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -14,8 +15,9 @@ import (
 )
 
 const (
-	opencodeModelsPath = "json/refs/opencode/models.json"
-	opencodeAPIPath    = "json/refs/opencode/api.json"
+	opencodeModelsPath   = "json/refs/opencode/models.json"
+	opencodeAPIPath      = "json/refs/opencode/api.json"
+	bifrostDatasheetPath = "json/refs/bifrost/datasheet.json"
 )
 
 // FormatModule handles reformatting of refs JSON files.
@@ -28,6 +30,37 @@ func NewFormatModule(logger zerolog.Logger, cmdName string) *FormatModule {
 	return &FormatModule{
 		logger: logger.With().Str("module", "format").Str("cmd", cmdName).Logger(),
 	}
+}
+
+// Reformat a bifrost datasheet JSON file.
+func (m *FormatModule) BifrostDatasheet(inputPath, outputPath string) error {
+	m.logger.Info().Str("path", inputPath).Msg("Loading models...")
+	datasheetData, err := os.ReadFile(inputPath)
+	if err != nil {
+		return fmt.Errorf("failed to read %s: %w", inputPath, err)
+	}
+
+	// Raw models keep every field, field order, and number literal of the JSON.
+	var models map[string]json.RawMessage
+	if err := json.Unmarshal(datasheetData, &models); err != nil {
+		return fmt.Errorf("failed to parse models: %w", err)
+	}
+
+	m.logger.Info().Int("count", len(models)).Msg("Loaded models.")
+
+	m.logger.Info().Str("path", outputPath).Msg("Writing formatted models...")
+	outputData, err := marshalCompactArrays(models, "  ", false)
+	if err != nil {
+		return fmt.Errorf("failed to marshal models: %w", err)
+	}
+
+	if err := os.WriteFile(outputPath, outputData, 0644); err != nil {
+		return fmt.Errorf("failed to write %s: %w", outputPath, err)
+	}
+
+	absPath, _ := filepath.Abs(outputPath)
+	m.logger.Info().Str("path", absPath).Msg("Format complete.")
+	return nil
 }
 
 // Reformat opencode api JSON file.
@@ -101,6 +134,20 @@ func FormatCmd() *cobra.Command {
 		Use:   "format",
 		Short: "Format refs JSON files.",
 	}
+
+	bifrostDatasheetCmd := &cobra.Command{
+		Use:   "bifrost-datasheet",
+		Short: "Reformat bifrost datasheet.json (sort keys, pretty-print).",
+		Run: func(cmd *cobra.Command, args []string) {
+			logger := InitApp()
+			flags := ParseFormatFlags(cmd, args)
+			m := NewFormatModule(logger, "bifrost-datasheet")
+			m.logError(m.BifrostDatasheet(flags.Input, flags.Output))
+		},
+	}
+	bifrostDatasheetCmd.Flags().String("input", bifrostDatasheetPath, "Input JSON file path")
+	bifrostDatasheetCmd.Flags().String("output", bifrostDatasheetPath, "Output JSON file path")
+	rootCmd.AddCommand(bifrostDatasheetCmd)
 
 	opencodeModelsCmd := &cobra.Command{
 		Use:   "opencode-models",
