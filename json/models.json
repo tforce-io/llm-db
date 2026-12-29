@@ -1442,14 +1442,14 @@
     "cost": {
       "input": 2.500,
       "output": 10.000,
-      "cache_read": 1.500
+      "cache_read": 1.250
     },
     "limit": {
       "context": 128000,
       "output": 16384
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {}
@@ -1469,7 +1469,7 @@
       "output": 32768
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {}
@@ -1489,16 +1489,16 @@
       "output": 32768
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {}
   },
   "gpt-5-nano": {
     "name": "GPT 5 Nano",
-    "home": "https://openai.com/index/introducing-gpt-5",
+    "home": "https://openai.com/index/introducing-gpt-5-for-developers",
     "specs": "https://artificialanalysis.ai/models/gpt-5-nano",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 0.050,
       "output": 0.400,
@@ -1518,7 +1518,7 @@
     "name": "GPT 5 Mini",
     "home": "https://openai.com/index/introducing-gpt-5",
     "specs": "https://artificialanalysis.ai/models/gpt-5-mini",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 0.250,
       "output": 2.000,
@@ -1538,7 +1538,7 @@
     "name": "GPT 5",
     "home": "https://openai.com/index/introducing-gpt-5",
     "specs": "https://artificialanalysis.ai/models/gpt-5",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 1.250,
       "output": 10.000,
@@ -1556,9 +1556,9 @@
   },
   "gpt-5-codex": {
     "name": "GPT 5 Codex",
-    "home": "https://openai.com/index/introducing-gpt-5",
+    "home": "https://openai.com/index/introducing-upgrades-to-codex",
     "specs": "https://artificialanalysis.ai/models/gpt-5-codex",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 1.250,
       "output": 10.000,
@@ -1598,10 +1598,11 @@
     "name": "GPT 5.1 Codex Mini",
     "home": "https://openai.com/index/gpt-5-1-for-developers",
     "specs": "https://artificialanalysis.ai/models/gpt-5-1-codex-mini",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 0.250,
-      "output": 2.000
+      "output": 2.000,
+      "cache_read": 0.025
     },
     "limit": {
       "context": 400000,
@@ -1617,10 +1618,11 @@
     "name": "GPT 5.1 Codex",
     "home": "https://openai.com/index/gpt-5-1-for-developers",
     "specs": "https://artificialanalysis.ai/models/gpt-5-1-codex",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 1.250,
-      "output": 10.000
+      "output": 10.000,
+      "cache_read": 0.125
     },
     "limit": {
       "context": 400000,
@@ -1654,9 +1656,9 @@
   },
   "gpt-5.2-codex": {
     "name": "GPT 5.2 Codex",
-    "home": "https://openai.com/index/introducing-gpt-5-2",
+    "home": "https://openai.com/index/introducing-gpt-5-2-codex",
     "specs": "https://artificialanalysis.ai/models/gpt-5-2-codex",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 1.750,
       "output": 14.000,
@@ -1667,7 +1669,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {}
@@ -1687,14 +1689,14 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {}
   },
   "gpt-5.4-nano": {
     "name": "GPT 5.4 Nano",
-    "home": "https://openai.com/index/introducing-gpt-5-4",
+    "home": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano",
     "specs": "https://artificialanalysis.ai/models/gpt-5-4-nano",
     "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
     "cost": {
@@ -1714,7 +1716,7 @@
   },
   "gpt-5.4-mini": {
     "name": "GPT 5.4 Mini",
-    "home": "https://openai.com/index/introducing-gpt-5-4",
+    "home": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano",
     "specs": "https://artificialanalysis.ai/models/gpt-5-4-mini",
     "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
     "cost": {
@@ -1747,7 +1749,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {}
@@ -1756,11 +1758,10 @@
     "name": "GPT 5.4 Pro",
     "home": "https://openai.com/index/introducing-gpt-5-4",
     "specs": "https://artificialanalysis.ai/models/gpt-5-4-pro",
-    "capabilities": ["function_call", "reasoning", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "tool_choice", "vision"],
     "cost": {
       "input": 30.000,
-      "output": 180.000,
-      "cache_read": 0.250
+      "output": 180.000
     },
     "limit": {
       "context": 1050000,
@@ -1787,7 +1788,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {
@@ -1816,7 +1817,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {
@@ -1845,7 +1846,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {
@@ -1874,7 +1875,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {
@@ -1903,7 +1904,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {
@@ -1932,7 +1933,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {
@@ -1947,9 +1948,9 @@
   },
   "gpt-6-astra": {
     "name": "GPT 6 Astra",
-    "home": "https://openai.com/index/gpt-5-6",
+    "home": "https://openai.com/index/gpt-6-astra",
     "specs": "https://artificialanalysis.ai/models/gpt-6-astra",
-    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
     "cost": {
       "input": 10.000,
       "output": 50.000,
@@ -1961,7 +1962,7 @@
       "output": 128000
     },
     "modalities": {
-      "input": ["text", "image"],
+      "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
     "deployments": {
