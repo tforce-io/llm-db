@@ -17,10 +17,12 @@ import (
 )
 
 const (
-	opencodeAPIURL    = "https://models.dev/api.json"
-	opencodeModelsURL = "https://models.dev/models.json"
+	bifrostDatasheetURL       = "https://getbifrost.ai/datasheet"
+	bifrostModelParametersURL = "https://getbifrost.ai/datasheet/model-parameters"
+	opencodeAPIURL            = "https://models.dev/api.json"
+	opencodeModelsURL         = "https://models.dev/models.json"
 
-	// Limits one whole download, body included; the largest refs file is about 8 MB.
+	// Limits one whole download, body included; the largest refs file is about 30 MB.
 	downloadTimeout = 2 * time.Minute
 )
 
@@ -40,28 +42,20 @@ func NewUpdateReferenceModule(logger zerolog.Logger, cmdName string) *UpdateRefe
 	}
 }
 
-// Downloads opencode refs JSON files and replaces the current ones with their reformatted content.
-// Files are formatted from a temporary directory, so a failed or malformed download never overwrites a current one.
+// Updates bifrost refs JSON files.
+func (m *UpdateReferenceModule) Bifrost(ctx context.Context) error {
+	return m.updateFiles(ctx, []refsFile{
+		{url: bifrostDatasheetURL, path: bifrostDatasheetPath, format: m.formatter.BifrostDatasheet},
+		{url: bifrostModelParametersURL, path: bifrostModelParametersPath, format: m.formatter.BifrostModelParameters},
+	})
+}
+
+// Updates opencode refs JSON files.
 func (m *UpdateReferenceModule) OpenCode(ctx context.Context) error {
-	downloadDir, err := os.MkdirTemp("", "llm-db-opencode-")
-	if err != nil {
-		return fmt.Errorf("failed to create download directory: %w", err)
-	}
-	defer m.removeDownloadDir(downloadDir)
-
-	apiDownloadPath := filepath.Join(downloadDir, "api.json")
-	if err := m.downloadFile(ctx, opencodeAPIURL, apiDownloadPath); err != nil {
-		return err
-	}
-	modelsDownloadPath := filepath.Join(downloadDir, "models.json")
-	if err := m.downloadFile(ctx, opencodeModelsURL, modelsDownloadPath); err != nil {
-		return err
-	}
-
-	if err := m.formatter.OpenCodeAPI(apiDownloadPath, opencodeAPIPath); err != nil {
-		return err
-	}
-	return m.formatter.OpenCodeModels(modelsDownloadPath, opencodeModelsPath)
+	return m.updateFiles(ctx, []refsFile{
+		{url: opencodeAPIURL, path: opencodeAPIPath, format: m.formatter.OpenCodeAPI},
+		{url: opencodeModelsURL, path: opencodeModelsPath, format: m.formatter.OpenCodeModels},
+	})
 }
 
 // Downloads url and writes its content verbatim to outputPath.
@@ -84,6 +78,28 @@ func (m *UpdateReferenceModule) removeDownloadDir(downloadDir string) {
 	if err := os.RemoveAll(downloadDir); err != nil {
 		m.logger.Warn().Err(err).Str("path", downloadDir).Msg("Failed to remove download directory.")
 	}
+}
+
+// Downloads all files, then replaces the current ones with their reformatted content.
+// Files are formatted from a temporary directory, so a failed or malformed download never overwrites a current one.
+func (m *UpdateReferenceModule) updateFiles(ctx context.Context, files []refsFile) error {
+	downloadDir, err := os.MkdirTemp("", "llm-db-refs-")
+	if err != nil {
+		return fmt.Errorf("failed to create download directory: %w", err)
+	}
+	defer m.removeDownloadDir(downloadDir)
+
+	for _, file := range files {
+		if err := m.downloadFile(ctx, file.url, filepath.Join(downloadDir, filepath.Base(file.path))); err != nil {
+			return err
+		}
+	}
+	for _, file := range files {
+		if err := file.format(filepath.Join(downloadDir, filepath.Base(file.path)), file.path); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Decorator to log error occurred when calling handlers.
@@ -122,6 +138,17 @@ func UpdateReferenceCmd() *cobra.Command {
 		Short: "Download and reformat refs JSON files.",
 	}
 
+	bifrostCmd := &cobra.Command{
+		Use:   "bifrost",
+		Short: "Update bifrost datasheet.json and model-parameters.json from getbifrost.ai.",
+		Run: func(cmd *cobra.Command, args []string) {
+			logger := InitApp()
+			m := NewUpdateReferenceModule(logger, "bifrost")
+			m.logError(m.Bifrost(cmd.Context()))
+		},
+	}
+	rootCmd.AddCommand(bifrostCmd)
+
 	opencodeCmd := &cobra.Command{
 		Use:   "opencode",
 		Short: "Update opencode api.json and models.json from models.dev.",
@@ -133,4 +160,11 @@ func UpdateReferenceCmd() *cobra.Command {
 	}
 	rootCmd.AddCommand(opencodeCmd)
 	return rootCmd
+}
+
+// refsFile is a refs JSON file with the source it is downloaded from and its formatter.
+type refsFile struct {
+	url    string
+	path   string
+	format func(inputPath, outputPath string) error
 }

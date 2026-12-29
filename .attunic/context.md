@@ -60,7 +60,7 @@ List of important folders, files and their roles in the project:
 │   │   └── v2/             # OpenCode v2 config format
 │   ├── opencode_cloud/     # OpenCode cloud API format
 │   └── dotenv/         # minimal .env parser
-├── engine/             # cobra wiring, CLI modules (export, format)
+├── engine/             # cobra wiring, CLI modules
 ├── common/             # shared scalar types
 ├── config/             # global logger setup
 ├── exported/           # generated exports
