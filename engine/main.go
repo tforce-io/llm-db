@@ -42,6 +42,7 @@ func Execute() {
 
 	rootCmd.AddCommand(ExportCmd())
 	rootCmd.AddCommand(FormatCmd())
+	rootCmd.AddCommand(UpdateReferenceCmd())
 
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
