@@ -76,6 +76,48 @@
     },
     "deployments": {}
   },
+  "claude-haiku-3": {
+    "name": "Claude Haiku 3",
+    "home": "https://www.anthropic.com/news/claude-3-haiku",
+    "specs": "https://artificialanalysis.ai/models/claude-3-haiku",
+    "capabilities": ["function_call", "temperature", "tool_choice", "vision"],
+    "cost": {
+      "input": 0.250,
+      "output": 1.250,
+      "cache_read": 0.030,
+      "cache_write": 0.300
+    },
+    "limit": {
+      "context": 200000,
+      "output": 4096
+    },
+    "modalities": {
+      "input": ["text", "image", "pdf"],
+      "output": ["text"]
+    },
+    "deployments": {}
+  },
+  "claude-haiku-3.5": {
+    "name": "Claude Haiku 3.5",
+    "home": "https://www.anthropic.com/news/3-5-models-and-computer-use",
+    "specs": "https://artificialanalysis.ai/models/claude-3-5-haiku",
+    "capabilities": ["function_call", "temperature", "tool_choice", "vision"],
+    "cost": {
+      "input": 0.800,
+      "output": 4.000,
+      "cache_read": 0.080,
+      "cache_write": 1.000
+    },
+    "limit": {
+      "context": 200000,
+      "output": 8192
+    },
+    "modalities": {
+      "input": ["text", "image", "pdf"],
+      "output": ["text"]
+    },
+    "deployments": {}
+  },
   "claude-haiku-4.5": {
     "name": "Claude Haiku 4.5",
     "home": "https://www.anthropic.com/news/claude-haiku-4-5",
@@ -125,6 +167,27 @@
         }
       }
     }
+  },
+  "claude-opus-4.0": {
+    "name": "Claude Opus 4",
+    "home": "https://www.anthropic.com/news/claude-4",
+    "specs": "https://artificialanalysis.ai/models/claude-4-opus",
+    "capabilities": ["function_call", "reasoning", "temperature", "tool_choice", "vision"],
+    "cost": {
+      "input": 15.000,
+      "output": 75.000,
+      "cache_read": 1.500,
+      "cache_write": 18.750
+    },
+    "limit": {
+      "context": 200000,
+      "output": 32000
+    },
+    "modalities": {
+      "input": ["text", "image", "pdf"],
+      "output": ["text"]
+    },
+    "deployments": {}
   },
   "claude-opus-4.1": {
     "name": "Claude Opus 4.1",
