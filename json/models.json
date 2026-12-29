@@ -1975,6 +1975,48 @@
       }
     }
   },
+  "gpt-6.1-terra": {
+    "name": "GPT 6.1 Terra",
+    "home": "https://openai.com/index/introducing-gpt-6-1-terra",
+    "specs": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "cost": {
+      "input": 1.000,
+      "output": 5.000,
+      "cache_read": 0.050,
+      "cache_write": 1.250
+    },
+    "limit": {
+      "context": 1050000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": ["text", "image", "pdf"],
+      "output": ["text"]
+    },
+    "deployments": {}
+  },
+  "gpt-6.1-sol": {
+    "name": "GPT 6.1 Sol",
+    "home": "https://openai.com/index/introducing-gpt-6-1-sol",
+    "specs": "https://artificialanalysis.ai/models/gpt-6-1-sol",
+    "capabilities": ["function_call", "reasoning", "structured", "tool_choice", "vision"],
+    "cost": {
+      "input": 2.000,
+      "output": 10.000,
+      "cache_read": 0.100,
+      "cache_write": 2.500
+    },
+    "limit": {
+      "context": 1050000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": ["text", "image", "pdf"],
+      "output": ["text"]
+    },
+    "deployments": {}
+  },
   "gpt-oss-20-21b-a3.6b": {
     "name": "GPT OSS 20 21B A3.6B",
     "home": "https://openai.com/index/introducing-gpt-oss",
