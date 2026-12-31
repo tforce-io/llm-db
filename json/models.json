@@ -3096,6 +3096,35 @@
       }
     }
   },
+  "muse-glimmer-1.5-30b": {
+    "name": "Muse Glimmer 1.5 30B",
+    "home": "https://dev.meta.ai/models/muse-glimmer",
+    "oss": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "specs": "https://artificialanalysis.ai/models/muse-glimmer-1-5",
+    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "cost": {
+      "input": 0.300,
+      "output": 1.200,
+      "cache_read": 0.040
+    },
+    "limit": {
+      "context": 1048576,
+      "output": 1048576
+    },
+    "modalities": {
+      "input": ["text", "image", "video"],
+      "output": ["text"]
+    },
+    "deployments": {
+      "localai": {
+        "id": "muse-glimmer-1.5-30b",
+        "limit": {
+          "context": 786432,
+          "output": 65536
+        }
+      }
+    }
+  },
   "nemotron-cascade-2-30b-a3b": {
     "name": "Nemotron Cascade 2 30B A3B",
     "home": "https://research.nvidia.com/labs/nemotron/nemotron-cascade-2",
