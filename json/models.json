@@ -74,7 +74,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "claude-fable-5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "claude-fable-5.1": {
     "name": "Claude Fable 5.1",
@@ -95,7 +103,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "claude-fable-5-1",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "claude-fable-5.2": {
     "name": "Claude Fable 5.2",
@@ -116,7 +132,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "claude-fable-5-2",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "claude-haiku-3": {
     "name": "Claude Haiku 3",
@@ -179,7 +203,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "claude-haiku-4-5",
+        "limit": {
+          "context": 200000,
+          "output": 64000
+        }
+      }
+    }
   },
   "claude-haiku-5.5": {
     "name": "Claude Haiku 5.5",
@@ -505,7 +537,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "claude-opus-5-6",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "claude-sonnet-4.0": {
     "name": "Claude Sonnet 4",
@@ -663,7 +703,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "claude-sonnet-5-6",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "deepseek-r1-671b-a37b": {
     "name": "DeepSeek R1 671B A37B",
@@ -685,7 +733,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "deepseek-r1-0528",
+        "limit": {
+          "context": 131072,
+          "output": 65536
+        }
+      }
+    }
   },
   "deepseek-v4-flash-284b-a13b": {
     "name": "DeepSeek V4 Flash 284B A13B",
@@ -895,7 +951,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-2-5-flash-lite",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemini-2.5-flash": {
     "name": "Gemini 2.5 Flash",
@@ -915,7 +979,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-2-5-flash",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemini-2.5-pro": {
     "name": "Gemini 2.5 Pro",
@@ -935,7 +1007,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-2-5-pro",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemini-3-flash-preview": {
     "name": "Gemini 3 Flash Preview",
@@ -955,7 +1035,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-3-flash-preview",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemini-3-pro-preview": {
     "name": "Gemini 3 Pro Preview",
@@ -996,7 +1084,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-3-1-flash-lite",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemini-3.1-pro-preview": {
     "name": "Gemini 3.1 Pro Preview",
@@ -1016,7 +1112,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-3-1-pro-preview",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemini-3.5-flash-lite": {
     "name": "Gemini 3.5 Flash Lite",
@@ -1036,7 +1140,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-3-5-flash-lite",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemini-3.5-flash": {
     "name": "Gemini 3.5 Flash",
@@ -1056,7 +1168,15 @@
       "input": ["text", "image", "video", "audio"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gemini-3-5-flash",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      }
+    }
   },
   "gemma-4-e2b-5.1b-a2.3b-instruct": {
     "name": "Gemma 4 E2B 5.1B A2.3B",
@@ -1146,6 +1266,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "gemma-4-26b-a4b-it",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        }
+      },
       "gemini": {
         "id": "gemma-4-26b-a4b-it",
         "limit": {
@@ -1182,6 +1309,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "gemma-4-31b-it",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        }
+      },
       "gemini": {
         "id": "gemma-4-31b-it",
         "limit": {
@@ -1292,7 +1426,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "glm-5",
+        "limit": {
+          "context": 202752,
+          "output": 131072
+        }
+      }
+    }
   },
   "glm-5.1-744b-a40b": {
     "name": "GLM 5.1 744B A40B",
@@ -1425,6 +1567,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "glm-5-3",
+        "limit": {
+          "context": 1000000,
+          "output": 131072
+        }
+      },
       "opencode-go": {
         "id": "glm-5.3",
         "limit": {
@@ -1452,7 +1601,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-4o",
+        "limit": {
+          "context": 128000,
+          "output": 16384
+        }
+      }
+    }
   },
   "gpt-4.1-mini": {
     "name": "GPT 4.1 Mini",
@@ -1472,7 +1629,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-4-1-mini",
+        "limit": {
+          "context": 1047576,
+          "output": 32768
+        }
+      }
+    }
   },
   "gpt-4.1": {
     "name": "GPT 4.1",
@@ -1492,7 +1657,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-4-1",
+        "limit": {
+          "context": 1047576,
+          "output": 32768
+        }
+      }
+    }
   },
   "gpt-5-nano": {
     "name": "GPT 5 Nano",
@@ -1512,7 +1685,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-nano",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5-mini": {
     "name": "GPT 5 Mini",
@@ -1532,7 +1713,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-mini",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5": {
     "name": "GPT 5",
@@ -1552,7 +1741,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5-codex": {
     "name": "GPT 5 Codex",
@@ -1592,7 +1789,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-1",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.1-codex-mini": {
     "name": "GPT 5.1 Codex Mini",
@@ -1652,7 +1857,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-2",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.2-codex": {
     "name": "GPT 5.2 Codex",
@@ -1692,7 +1905,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-3-codex",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.4-nano": {
     "name": "GPT 5.4 Nano",
@@ -1712,7 +1933,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-4-nano",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.4-mini": {
     "name": "GPT 5.4 Mini",
@@ -1732,7 +1961,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-4-mini",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.4": {
     "name": "GPT 5.4",
@@ -1752,7 +1989,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-4",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.4-pro": {
     "name": "GPT 5.4 Pro",
@@ -1771,7 +2016,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-5-4-pro",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.5": {
     "name": "GPT 5.5",
@@ -1994,7 +2247,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-6-1-terra",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-6.1-sol": {
     "name": "GPT 6.1 Sol",
@@ -2015,7 +2276,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-6-1-sol",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-6.2-sol": {
     "name": "GPT 6.2 Sol",
@@ -2036,7 +2305,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-6-2-sol",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-6.2-astra": {
     "name": "GPT 6.2 Astra",
@@ -2057,7 +2334,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "gpt-6-2-astra",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-oss-20-21b-a3.6b": {
     "name": "GPT OSS 20 21B A3.6B",
@@ -2657,7 +2942,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "llama-3-1-8b-instruct",
+        "limit": {
+          "context": 131072,
+          "output": 4096
+        }
+      }
+    }
   },
   "llama-3.1-70b-instruct": {
     "name": "Llama 3.1 70B Instruct",
@@ -2677,7 +2970,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "llama-3-1-70b-instruct",
+        "limit": {
+          "context": 131072,
+          "output": 4096
+        }
+      }
+    }
   },
   "llama-3.1-405b-instruct": {
     "name": "Llama 3.1 405B Instruct",
@@ -2737,7 +3038,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "llama-3-2-3b-instruct",
+        "limit": {
+          "context": 131072,
+          "output": 4096
+        }
+      }
+    }
   },
   "llama-3.2-11b-vision-instruct": {
     "name": "Llama 3.2 11B Vision Instruct",
@@ -2846,7 +3155,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "llama-4-scout",
+        "limit": {
+          "context": 1048576,
+          "output": 16384
+        }
+      }
+    }
   },
   "llama-4-maverick-400b-a17b-instruct": {
     "name": "Llama 4 Maverick 400B A17B Instruct",
@@ -2867,7 +3184,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "llama-4-maverick",
+        "limit": {
+          "context": 1048576,
+          "output": 16384
+        }
+      }
+    }
   },
   "mimo-v2.5-310b-a15b": {
     "name": "MiMo V2.5 310B A15B",
@@ -2889,13 +3214,6 @@
       "output": ["text"]
     },
     "deployments": {
-      "avis": {
-        "id": "mimo-v2-5",
-        "limit": {
-          "context": 1048576,
-          "output": 131072
-        }
-      },
       "opencode-go": {
         "id": "mimo-v2.5",
         "limit": {
@@ -2937,13 +3255,6 @@
       "output": ["text"]
     },
     "deployments": {
-      "avis": {
-        "id": "mimo-v2-5-pro",
-        "limit": {
-          "context": 1048576,
-          "output": 131072
-        }
-      },
       "opencode-go": {
         "id": "mimo-v2.5-pro",
         "limit": {
@@ -3087,6 +3398,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "muse-glimmer-30b",
+        "limit": {
+          "context": 131072,
+          "output": 131072
+        }
+      },
       "localai": {
         "id": "muse-glimmer-30b",
         "limit": {
@@ -3116,6 +3434,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "muse-glimmer-1-5",
+        "limit": {
+          "context": 1048576,
+          "output": 1048576
+        }
+      },
       "localai": {
         "id": "muse-glimmer-1.5-30b",
         "limit": {
@@ -3172,13 +3497,6 @@
       "output": ["text"]
     },
     "deployments": {
-      "avis": {
-        "id": "nemotron-3-nano-30b-a3b",
-        "limit": {
-          "context": 262144,
-          "output": 65536
-        }
-      },
       "localai": {
         "id": "nemotron-3-nano-30b-a3b",
         "limit": {
@@ -3449,18 +3767,6 @@
       "output": ["text"]
     },
     "deployments": {
-      "avis": {
-        "variants": [
-          {
-            "id": "north-mini-code",
-            "name": "Free",
-            "limit": {
-              "context": 256000,
-              "output": 64000
-            }
-          }
-        ]
-      },
       "opencode-zen": {
         "variants": [
           {
@@ -3566,7 +3872,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-coder-30b-a3b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      }
+    }
   },
   "qwen3-coder-480b-a35b-instruct": {
     "name": "Qwen3 Next 480B A35B Instruct",
@@ -3587,7 +3901,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-coder",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      }
+    }
   },
   "qwen3-coder-next-80b-a3b": {
     "name": "Qwen3 Coder Next 80B A3B",
@@ -3637,7 +3959,15 @@
       "input": ["text"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-next-80b-a3b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
+      }
+    }
   },
   "qwen3-next-80b-a3b-thinking": {
     "name": "Qwen3 Next 80B A3B Thinking",
@@ -3720,7 +4050,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-vl-8b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
+      }
+    }
   },
   "qwen3-vl-8b-thinking": {
     "name": "Qwen3 VL 8B Thinking",
@@ -3762,7 +4100,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-vl-30b-a3b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
+      }
+    }
   },
   "qwen3-vl-30b-a3b-thinking": {
     "name": "Qwen3 VL 30B A3B Thinking",
@@ -3846,7 +4192,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-vl-235b-a22b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
+      }
+    }
   },
   "qwen3-vl-235b-a22b-thinking": {
     "name": "Qwen3 VL 235B A22B Thinking",
@@ -3927,7 +4281,15 @@
       "input": ["text", "image", "video"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-5-9b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      }
+    }
   },
   "qwen3.5-27b": {
     "name": "Qwen3.5 27B",
@@ -3947,7 +4309,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-5-27b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      }
+    }
   },
   "qwen3.5-35b-a3b": {
     "name": "Qwen3.5 35B A3B",
@@ -3967,7 +4337,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-5-35b-a3b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      }
+    }
   },
   "qwen3.5-122b-a10b": {
     "name": "Qwen3.5 122B A10B",
@@ -3987,7 +4365,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-5-122b-a10b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      }
+    }
   },
   "qwen3.5-397b-a17b": {
     "name": "Qwen3.5 397B A17B",
@@ -4007,7 +4393,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "avis": {
+        "id": "qwen3-5-397b-a17b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      }
+    }
   },
   "qwen3.6-27b": {
     "name": "Qwen3.6 27B",
@@ -4028,6 +4422,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "qwen3-6-27b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
       "localai": {
         "id": "qwen3.6-27b",
         "limit": {
@@ -4057,6 +4458,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "qwen3-6-35b-a3b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
       "localai": {
         "id": "qwen3.6-35b-a3b",
         "limit": {
@@ -4214,6 +4622,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "qwen3-8-27b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
       "localai": {
         "id": "qwen3.8-27b",
         "limit": {
@@ -4308,6 +4723,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "qwen3-8-max",
+        "limit": {
+          "context": 1000000,
+          "output": 131072
+        }
+      },
       "opencode-go": {
         "id": "qwen3.8-max",
         "limit": {
@@ -4336,6 +4758,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "qwen4-35b-a3b",
+        "limit": {
+          "context": 1048576,
+          "output": 131072
+        }
+      },
       "localai": {
         "id": "qwen4-35b-a3b",
         "limit": {
@@ -4425,6 +4854,13 @@
       "output": ["text"]
     },
     "deployments": {
+      "avis": {
+        "id": "ternary-bonsai-2-27b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
       "localai": {
         "id": "ternary-bonsai-2-27b",
         "limit": {
