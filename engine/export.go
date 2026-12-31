@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/rs/zerolog"
 	"github.com/spf13/cobra"
@@ -154,7 +156,16 @@ func (m *ExportModule) buildBifrostModel(model llmdb.Model, deployKey string, de
 }
 
 // Export LLMDB models into OpenCode config with v2 format as the default.
-func (m *ExportModule) OpenCode(localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string, updateGlobalConfig, useV1Format bool) error {
+func (m *ExportModule) OpenCode(flags *ExportFlags) error {
+	filter := newOpenCodeFilter(flags.IncludeProviders, flags.ExcludeProviders, flags.IncludeModels, flags.ExcludeModels)
+	if filter.hasRestrictions() {
+		m.logger.Info().
+			Int("include_providers", len(filter.includeProviders)).
+			Int("exclude_providers", len(filter.excludeProviders)).
+			Int("include_models", len(filter.includeModels)).
+			Int("exclude_models", len(filter.excludeModels)).
+			Msg("Applying OpenCode filter.")
+	}
 	m.logger.Info().Msg("Loading models...")
 	modelsData, err := os.ReadFile(modelsPath)
 	if err != nil {
@@ -181,11 +192,22 @@ func (m *ExportModule) OpenCode(localaiURL, localaiApiKey, bifrostURL, bifrostAp
 
 	m.logger.Info().Int("count", len(providers.Providers)).Msg("Loaded providers.")
 
+	if unknownModels, unknownProviders := filter.unknownIncludes(models, providers); len(unknownModels) > 0 || len(unknownProviders) > 0 {
+		event := m.logger.Warn()
+		if len(unknownModels) > 0 {
+			event = event.Strs("models", unknownModels)
+		}
+		if len(unknownProviders) > 0 {
+			event = event.Strs("providers", unknownProviders)
+		}
+		event.Msg("OpenCode filter includes unknown keys; they will match nothing.")
+	}
+
 	var cfg any
-	if useV1Format {
-		cfg = m.buildOpenCodeConfig(models, providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey)
+	if flags.UseV1Format {
+		cfg = m.buildOpenCodeConfig(models, providers, flags.LocalaiURL, flags.LocalaiApiKey, flags.BifrostURL, flags.BifrostApiKey, filter)
 	} else {
-		cfg = m.buildOpenCodeV2Config(models, providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey)
+		cfg = m.buildOpenCodeV2Config(models, providers, flags.LocalaiURL, flags.LocalaiApiKey, flags.BifrostURL, flags.BifrostApiKey, filter)
 	}
 
 	m.logger.Info().Str("dir", outputDir).Msg("Creating output directory...")
@@ -206,7 +228,7 @@ func (m *ExportModule) OpenCode(localaiURL, localaiApiKey, bifrostURL, bifrostAp
 	absPath, _ := filepath.Abs(openCodeOutputPath)
 	m.logger.Info().Str("path", absPath).Msg("Export complete.")
 
-	if updateGlobalConfig {
+	if flags.UpdateConfig {
 		home, err := os.UserHomeDir()
 		if err != nil {
 			return fmt.Errorf("failed to get user home dir: %w", err)
@@ -232,7 +254,7 @@ func (m *ExportModule) OpenCode(localaiURL, localaiApiKey, bifrostURL, bifrostAp
 }
 
 // Return whole configuration for given OpenCode.
-func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmdb.Providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string) *opencode.RootConfig {
+func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmdb.Providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string, filter *opencodeFilter) *opencode.RootConfig {
 	cfg := &opencode.RootConfig{
 		Schema:       "https://opencode.ai/config.json",
 		SmallModel:   "opencode/big-pickle",
@@ -248,6 +270,9 @@ func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmd
 	bifrostProvider := opencode.ProviderConfigs{Models: make(map[string]opencode.ModelConfig)}
 
 	export := func(model llmdb.Model, deployKey string, deployment *llmdb.Deployment) {
+		if !filter.allowsProvider(deployKey) {
+			return
+		}
 		if deployment == nil || deployment.ID == "" {
 			return
 		}
@@ -264,7 +289,10 @@ func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmd
 		mc.Name = fmt.Sprintf("%s (%s)", mc.Name, providerName)
 		bifrostProvider.Models[mc.ID] = mc
 	}
-	for _, model := range models.Models {
+	for modelKey, model := range models.Models {
+		if !filter.allowsModel(modelKey) {
+			continue
+		}
 		if modelMode(model.Capabilities) != "chat" {
 			continue
 		}
@@ -312,8 +340,12 @@ func (m *ExportModule) buildOpenCodeConfig(models *llmdb.Models, providers *llmd
 		}
 	}
 
-	cfg.Providers["localai"] = localProvider
-	cfg.Providers["bifrost"] = bifrostProvider
+	if len(localProvider.Models) > 0 {
+		cfg.Providers["localai"] = localProvider
+	}
+	if len(bifrostProvider.Models) > 0 {
+		cfg.Providers["bifrost"] = bifrostProvider
+	}
 
 	return cfg
 }
@@ -354,7 +386,7 @@ func (m *ExportModule) buildOpenCodeModel(model llmdb.Model, deployment *llmdb.D
 }
 
 // Return whole configuration for given OpenCode in v2 format.
-func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *llmdb.Providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string) *v2.RootConfig {
+func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *llmdb.Providers, localaiURL, localaiApiKey, bifrostURL, bifrostApiKey string, filter *opencodeFilter) *v2.RootConfig {
 	cfg := &v2.RootConfig{
 		Schema:       "https://opencode.ai/config.json",
 		DefaultAgent: "plan",
@@ -369,6 +401,9 @@ func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *ll
 	bifrostProvider := v2.ProviderConfig{Models: make(map[string]v2.ModelConfig)}
 
 	export := func(model llmdb.Model, deployKey string, deployment *llmdb.Deployment) {
+		if !filter.allowsProvider(deployKey) {
+			return
+		}
 		if deployment == nil || deployment.ID == "" {
 			return
 		}
@@ -385,7 +420,10 @@ func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *ll
 		mc.Name = fmt.Sprintf("%s (%s)", mc.Name, providerName)
 		bifrostProvider.Models[mc.ModelID] = mc
 	}
-	for _, model := range models.Models {
+	for modelKey, model := range models.Models {
+		if !filter.allowsModel(modelKey) {
+			continue
+		}
 		if modelMode(model.Capabilities) != "chat" {
 			continue
 		}
@@ -433,8 +471,12 @@ func (m *ExportModule) buildOpenCodeV2Config(models *llmdb.Models, providers *ll
 		}
 	}
 
-	cfg.Providers["localai"] = localProvider
-	cfg.Providers["bifrost"] = bifrostProvider
+	if len(localProvider.Models) > 0 {
+		cfg.Providers["localai"] = localProvider
+	}
+	if len(bifrostProvider.Models) > 0 {
+		cfg.Providers["bifrost"] = bifrostProvider
+	}
 
 	return cfg
 }
@@ -556,13 +598,17 @@ func ExportCmd() *cobra.Command {
 			logger := InitApp()
 			flags := ParseExportFlags(cmd, args)
 			m := NewExportModule(logger, "opencode")
-			m.logError(m.OpenCode(flags.LocalaiURL, flags.LocalaiApiKey, flags.BifrostURL, flags.BifrostApiKey, flags.UpdateConfig, flags.UseV1Format))
+			m.logError(m.OpenCode(flags))
 		},
 	}
 
 	opencodeCmd.Flags().String("bifrost-api-key", "", "API key for Bifrost provider (envvar: BIFROST_API_KEY)")
 	opencodeCmd.Flags().String("bifrost-url", "", "Override Bifrost provider base URL (envvar: BIFROST_URL)")
 	opencodeCmd.Flags().String("env-file", "", "Path to .env file")
+	opencodeCmd.Flags().String("exclude-models", "", "Comma-separated model keys to exclude (envvar: OPENCODE_EXCLUDE_MODELS)")
+	opencodeCmd.Flags().String("exclude-providers", "", "Comma-separated deployment providers to exclude (envvar: OPENCODE_EXCLUDE_PROVIDERS)")
+	opencodeCmd.Flags().String("include-models", "", "Comma-separated model keys to include; empty includes all (envvar: OPENCODE_INCLUDE_MODELS)")
+	opencodeCmd.Flags().String("include-providers", "", "Comma-separated deployment providers to include; empty includes all (envvar: OPENCODE_INCLUDE_PROVIDERS)")
 	opencodeCmd.Flags().String("localai-api-key", "", "API key for LocalAI provider (envvar: LOCALAI_API_KEY)")
 	opencodeCmd.Flags().String("localai-url", "", "Override LocalAI provider base URL (envvar: LOCALAI_URL)")
 	opencodeCmd.Flags().BoolP("deploy", "u", false, "Update global OpenCode config file")
@@ -574,13 +620,17 @@ func ExportCmd() *cobra.Command {
 
 // ExportFlags contains all flags used by ExportModule.
 type ExportFlags struct {
-	BifrostApiKey string
-	BifrostURL    string
-	EnvFile       string
-	LocalaiApiKey string
-	LocalaiURL    string
-	UpdateConfig  bool
-	UseV1Format   bool
+	BifrostApiKey    string
+	BifrostURL       string
+	EnvFile          string
+	ExcludeModels    string
+	ExcludeProviders string
+	IncludeModels    string
+	IncludeProviders string
+	LocalaiApiKey    string
+	LocalaiURL       string
+	UpdateConfig     bool
+	UseV1Format      bool
 }
 
 // Extract all flags from a Cobra Command.
@@ -588,6 +638,10 @@ func ParseExportFlags(cmd *cobra.Command, args []string) *ExportFlags {
 	bifrostApiKey, _ := cmd.Flags().GetString("bifrost-api-key")
 	bifrostURL, _ := cmd.Flags().GetString("bifrost-url")
 	envFile, _ := cmd.Flags().GetString("env-file")
+	excludeModels, _ := cmd.Flags().GetString("exclude-models")
+	excludeProviders, _ := cmd.Flags().GetString("exclude-providers")
+	includeModels, _ := cmd.Flags().GetString("include-models")
+	includeProviders, _ := cmd.Flags().GetString("include-providers")
 	localaiApiKey, _ := cmd.Flags().GetString("localai-api-key")
 	localaiURL, _ := cmd.Flags().GetString("localai-url")
 	updateConfig, _ := cmd.Flags().GetBool("deploy")
@@ -598,17 +652,135 @@ func ParseExportFlags(cmd *cobra.Command, args []string) *ExportFlags {
 		resolveEnvVar("BIFROST_URL", &bifrostURL)
 		resolveEnvVar("LOCALAI_API_KEY", &localaiApiKey)
 		resolveEnvVar("LOCALAI_URL", &localaiURL)
+		// Filter flags take precedence over env vars, unlike the URL/API key
+		// values above, so only resolve when the flag was left empty.
+		if excludeModels == "" {
+			resolveEnvVar("OPENCODE_EXCLUDE_MODELS", &excludeModels)
+		}
+		if excludeProviders == "" {
+			resolveEnvVar("OPENCODE_EXCLUDE_PROVIDERS", &excludeProviders)
+		}
+		if includeModels == "" {
+			resolveEnvVar("OPENCODE_INCLUDE_MODELS", &includeModels)
+		}
+		if includeProviders == "" {
+			resolveEnvVar("OPENCODE_INCLUDE_PROVIDERS", &includeProviders)
+		}
 	}
 
 	return &ExportFlags{
-		BifrostApiKey: bifrostApiKey,
-		BifrostURL:    bifrostURL,
-		EnvFile:       envFile,
-		LocalaiApiKey: localaiApiKey,
-		LocalaiURL:    localaiURL,
-		UpdateConfig:  updateConfig,
-		UseV1Format:   useV1Format,
+		BifrostApiKey:    bifrostApiKey,
+		BifrostURL:       bifrostURL,
+		EnvFile:          envFile,
+		ExcludeModels:    excludeModels,
+		ExcludeProviders: excludeProviders,
+		IncludeModels:    includeModels,
+		IncludeProviders: includeProviders,
+		LocalaiApiKey:    localaiApiKey,
+		LocalaiURL:       localaiURL,
+		UpdateConfig:     updateConfig,
+		UseV1Format:      useV1Format,
 	}
+}
+
+// opencodeFilter restricts which upstream deployments and models an OpenCode
+// export includes. An empty include set allows everything; exclude sets win
+// over include sets. A nil filter allows everything.
+type opencodeFilter struct {
+	includeProviders map[string]bool
+	excludeProviders map[string]bool
+	includeModels    map[string]bool
+	excludeModels    map[string]bool
+}
+
+// Build an opencodeFilter from comma-separated filter values.
+func newOpenCodeFilter(includeProviders, excludeProviders, includeModels, excludeModels string) *opencodeFilter {
+	return &opencodeFilter{
+		includeProviders: parseFilterList(includeProviders),
+		excludeProviders: parseFilterList(excludeProviders),
+		includeModels:    parseFilterList(includeModels),
+		excludeModels:    parseFilterList(excludeModels),
+	}
+}
+
+// Report whether the filter restricts anything at all.
+func (f *opencodeFilter) hasRestrictions() bool {
+	if f == nil {
+		return false
+	}
+	return len(f.includeProviders) > 0 || len(f.excludeProviders) > 0 ||
+		len(f.includeModels) > 0 || len(f.excludeModels) > 0
+}
+
+// Report whether a deployment from the given upstream provider is included.
+func (f *opencodeFilter) allowsProvider(deployKey string) bool {
+	if f == nil {
+		return true
+	}
+	if f.excludeProviders[deployKey] {
+		return false
+	}
+	if len(f.includeProviders) > 0 {
+		return f.includeProviders[deployKey]
+	}
+	return true
+}
+
+// Report whether the model with the given key is included.
+func (f *opencodeFilter) allowsModel(modelKey string) bool {
+	if f == nil {
+		return true
+	}
+	if f.excludeModels[modelKey] {
+		return false
+	}
+	if len(f.includeModels) > 0 {
+		return f.includeModels[modelKey]
+	}
+	return true
+}
+
+// Report include entries that match nothing in the given catalogs: model
+// keys absent from models, and provider keys that are neither a known
+// provider nor a deployment key used by any model. Results are sorted.
+func (f *opencodeFilter) unknownIncludes(models *llmdb.Models, providers *llmdb.Providers) (unknownModels, unknownProviders []string) {
+	if f == nil {
+		return nil, nil
+	}
+	for key := range f.includeModels {
+		if _, ok := models.Models[key]; !ok {
+			unknownModels = append(unknownModels, key)
+		}
+	}
+	knownProviders := make(map[string]bool, len(providers.Providers))
+	for key := range providers.Providers {
+		knownProviders[key] = true
+	}
+	for _, model := range models.Models {
+		for deployKey := range model.Deployments {
+			knownProviders[deployKey] = true
+		}
+	}
+	for key := range f.includeProviders {
+		if !knownProviders[key] {
+			unknownProviders = append(unknownProviders, key)
+		}
+	}
+	sort.Strings(unknownModels)
+	sort.Strings(unknownProviders)
+	return unknownModels, unknownProviders
+}
+
+// Parse a comma-separated filter list into a lookup set, trimming whitespace
+// and dropping empty entries.
+func parseFilterList(s string) map[string]bool {
+	result := make(map[string]bool)
+	for _, entry := range strings.Split(s, ",") {
+		if entry = strings.TrimSpace(entry); entry != "" {
+			result[entry] = true
+		}
+	}
+	return result
 }
 
 func boolPtr(b bool) *bool {

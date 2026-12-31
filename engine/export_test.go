@@ -4,10 +4,15 @@
 package engine
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/spf13/cobra"
 	"github.com/tforceaio/llm-db/common"
 	"github.com/tforceaio/llm-db/schema/llmdb"
+	"github.com/tforceaio/llm-db/schema/opencode"
+	v2 "github.com/tforceaio/llm-db/schema/opencode/v2"
 )
 
 func TestBuildBifrostModelsMode(t *testing.T) {
@@ -205,7 +210,7 @@ func TestBuildOpenCodeConfigChatOnly(t *testing.T) {
 		"bifrost": {Name: "Bifrost"},
 	}}
 
-	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "")
+	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "", nil)
 
 	expected := map[string][]string{
 		"localai": {"id"},
@@ -260,7 +265,7 @@ func TestBuildOpenCodeConfigVariantNaming(t *testing.T) {
 		"opencode-go": {Name: "OpenCode Go"},
 	}}
 
-	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "")
+	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "", nil)
 
 	bifrostModel, ok := cfg.Providers["bifrost"].Models["opencode-go/glm-4-7-flash"]
 	if !ok {
@@ -422,7 +427,7 @@ func TestBuildOpenCodeV2ConfigChatOnly(t *testing.T) {
 		"bifrost": {Name: "Bifrost"},
 	}}
 
-	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "")
+	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "", nil)
 
 	expected := map[string][]string{
 		"localai": {"id"},
@@ -477,7 +482,7 @@ func TestBuildOpenCodeV2ConfigVariantNaming(t *testing.T) {
 		"opencode-go": {Name: "OpenCode Go"},
 	}}
 
-	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "")
+	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "", nil)
 
 	bifrostModel, ok := cfg.Providers["bifrost"].Models["opencode-go/glm-4-7-flash"]
 	if !ok {
@@ -537,7 +542,7 @@ func TestBuildOpenCodeV2ModelFieldMapping(t *testing.T) {
 		"localai": {Name: "LocalAI"},
 	}}
 
-	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "")
+	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "", nil)
 
 	mc, ok := cfg.Providers["localai"].Models["glm-4-7-flash"]
 	if !ok {
@@ -623,7 +628,7 @@ func TestBuildOpenCodeV2ConfigProviderSettings(t *testing.T) {
 
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
-			cfg := m.buildOpenCodeV2Config(models, providers, tt.localaiURL, tt.localaiKey, "", "")
+			cfg := m.buildOpenCodeV2Config(models, providers, tt.localaiURL, tt.localaiKey, "", "", nil)
 
 			localProvider := cfg.Providers["localai"]
 			if localProvider.Package != "@ai-sdk/openai-compatible" {
@@ -640,4 +645,369 @@ func TestBuildOpenCodeV2ConfigProviderSettings(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Return models and providers covering localai, avis and groq deployments.
+func filterTestModels() (*llmdb.Models, *llmdb.Providers) {
+	models := &llmdb.Models{
+		Models: map[string]llmdb.Model{
+			"m-a": {
+				Name:         "Model A",
+				Capabilities: []string{llmdb.CapabilityReasoning},
+				Deployments: map[string]llmdb.Deployment{
+					"localai": {ID: "a-local"},
+					"avis":    {ID: "a-avis"},
+				},
+			},
+			"m-b": {
+				Name:         "Model B",
+				Capabilities: []string{llmdb.CapabilityReasoning},
+				Deployments: map[string]llmdb.Deployment{
+					"localai": {ID: "b-local"},
+					"groq":    {ID: "b-groq"},
+				},
+			},
+			"m-c": {
+				Name:         "Model C",
+				Capabilities: []string{llmdb.CapabilityReasoning},
+				Deployments: map[string]llmdb.Deployment{
+					"avis": {ID: "c-avis"},
+					"groq": {ID: "c-groq"},
+				},
+			},
+		},
+	}
+	providers := &llmdb.Providers{Providers: map[string]llmdb.Provider{
+		"localai": {Name: "LocalAI"},
+		"bifrost": {Name: "Bifrost"},
+		"avis":    {Name: "Avis"},
+		"groq":    {Name: "Groq"},
+	}}
+	return models, providers
+}
+
+func assertV1ModelPresent(t *testing.T, cfg *opencode.RootConfig, providerKey, modelKey string) {
+	t.Helper()
+	provider, ok := cfg.Providers[providerKey]
+	if !ok {
+		t.Fatalf("expected provider %q in config", providerKey)
+	}
+	if _, ok := provider.Models[modelKey]; !ok {
+		t.Errorf("expected %s model %q to be present", providerKey, modelKey)
+	}
+}
+
+func assertV1ModelAbsent(t *testing.T, cfg *opencode.RootConfig, providerKey, modelKey string) {
+	t.Helper()
+	provider, ok := cfg.Providers[providerKey]
+	if !ok {
+		return
+	}
+	if _, ok := provider.Models[modelKey]; ok {
+		t.Errorf("expected %s model %q to be absent", providerKey, modelKey)
+	}
+}
+
+func assertV2ModelPresent(t *testing.T, cfg *v2.RootConfig, providerKey, modelKey string) {
+	t.Helper()
+	provider, ok := cfg.Providers[providerKey]
+	if !ok {
+		t.Fatalf("expected provider %q in config", providerKey)
+	}
+	if _, ok := provider.Models[modelKey]; !ok {
+		t.Errorf("expected %s model %q to be present", providerKey, modelKey)
+	}
+}
+
+func assertV2ModelAbsent(t *testing.T, cfg *v2.RootConfig, providerKey, modelKey string) {
+	t.Helper()
+	provider, ok := cfg.Providers[providerKey]
+	if !ok {
+		return
+	}
+	if _, ok := provider.Models[modelKey]; ok {
+		t.Errorf("expected %s model %q to be absent", providerKey, modelKey)
+	}
+}
+
+func TestBuildOpenCodeConfigProviderAllowlist(t *testing.T) {
+	m := &ExportModule{}
+
+	cases := []struct {
+		name          string
+		filter        *opencodeFilter
+		wantPresent   [][2]string
+		wantAbsent    [][2]string
+		wantNoBifrost bool
+		wantNoLocalai bool
+	}{
+		{
+			name:          "localai only",
+			filter:        newOpenCodeFilter("localai", "", "", ""),
+			wantPresent:   [][2]string{{"localai", "a-local"}, {"localai", "b-local"}},
+			wantAbsent:    [][2]string{{"bifrost", "avis/a-avis"}, {"bifrost", "groq/b-groq"}},
+			wantNoBifrost: true,
+		},
+		{
+			name:          "groq only",
+			filter:        newOpenCodeFilter("groq", "", "", ""),
+			wantPresent:   [][2]string{{"bifrost", "groq/b-groq"}, {"bifrost", "groq/c-groq"}},
+			wantAbsent:    [][2]string{{"localai", "a-local"}, {"bifrost", "avis/a-avis"}},
+			wantNoLocalai: true,
+		},
+	}
+
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			models, providers := filterTestModels()
+			cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "", tt.filter)
+
+			for _, pair := range tt.wantPresent {
+				assertV1ModelPresent(t, cfg, pair[0], pair[1])
+			}
+			for _, pair := range tt.wantAbsent {
+				assertV1ModelAbsent(t, cfg, pair[0], pair[1])
+			}
+			if tt.wantNoBifrost {
+				if _, ok := cfg.Providers["bifrost"]; ok {
+					t.Errorf("expected bifrost provider to be omitted")
+				}
+			}
+			if tt.wantNoLocalai {
+				if _, ok := cfg.Providers["localai"]; ok {
+					t.Errorf("expected localai provider to be omitted")
+				}
+			}
+		})
+	}
+}
+
+func TestBuildOpenCodeConfigProviderExcludeWins(t *testing.T) {
+	m := &ExportModule{}
+
+	models, providers := filterTestModels()
+	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "", newOpenCodeFilter("localai,avis,groq", "avis", "", ""))
+
+	assertV1ModelAbsent(t, cfg, "bifrost", "avis/a-avis")
+	assertV1ModelAbsent(t, cfg, "bifrost", "avis/c-avis")
+	assertV1ModelPresent(t, cfg, "localai", "a-local")
+	assertV1ModelPresent(t, cfg, "bifrost", "groq/b-groq")
+
+	models, providers = filterTestModels()
+	cfg = m.buildOpenCodeConfig(models, providers, "", "", "", "", newOpenCodeFilter("avis", "avis", "", ""))
+	if len(cfg.Providers) != 0 {
+		t.Errorf("expected no providers when the only included provider is excluded, got %d", len(cfg.Providers))
+	}
+}
+
+func TestBuildOpenCodeConfigModelAllowlist(t *testing.T) {
+	m := &ExportModule{}
+
+	models, providers := filterTestModels()
+	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "", newOpenCodeFilter("", "", "m-a", ""))
+
+	assertV1ModelPresent(t, cfg, "localai", "a-local")
+	assertV1ModelPresent(t, cfg, "bifrost", "avis/a-avis")
+	assertV1ModelAbsent(t, cfg, "localai", "b-local")
+	assertV1ModelAbsent(t, cfg, "bifrost", "groq/b-groq")
+	assertV1ModelAbsent(t, cfg, "bifrost", "groq/c-groq")
+}
+
+func TestBuildOpenCodeConfigModelExcludeWins(t *testing.T) {
+	m := &ExportModule{}
+
+	models, providers := filterTestModels()
+	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "", newOpenCodeFilter("", "", "m-a,m-b", "m-b"))
+
+	assertV1ModelPresent(t, cfg, "localai", "a-local")
+	assertV1ModelAbsent(t, cfg, "localai", "b-local")
+	assertV1ModelAbsent(t, cfg, "bifrost", "groq/b-groq")
+	assertV1ModelAbsent(t, cfg, "bifrost", "groq/c-groq")
+}
+
+func TestBuildOpenCodeConfigModelFilterAppliesToVariants(t *testing.T) {
+	m := &ExportModule{}
+
+	models := &llmdb.Models{
+		Models: map[string]llmdb.Model{
+			"m-variant": {
+				Name:         "Variant Model",
+				Capabilities: []string{llmdb.CapabilityReasoning},
+				Deployments: map[string]llmdb.Deployment{
+					"localai": {
+						Variants: []*llmdb.Deployment{
+							{ID: "variant-q4"},
+						},
+					},
+				},
+			},
+		},
+	}
+	providers := &llmdb.Providers{Providers: map[string]llmdb.Provider{
+		"localai": {Name: "LocalAI"},
+	}}
+
+	cfg := m.buildOpenCodeConfig(models, providers, "", "", "", "", newOpenCodeFilter("", "", "", "m-variant"))
+	assertV1ModelAbsent(t, cfg, "localai", "variant-q4")
+
+	cfg = m.buildOpenCodeConfig(models, providers, "", "", "", "", newOpenCodeFilter("", "", "m-variant", ""))
+	assertV1ModelPresent(t, cfg, "localai", "variant-q4")
+}
+
+func TestBuildOpenCodeV2ConfigProviderAllowlist(t *testing.T) {
+	m := &ExportModule{}
+
+	models, providers := filterTestModels()
+	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "", newOpenCodeFilter("groq", "", "", ""))
+
+	assertV2ModelPresent(t, cfg, "bifrost", "groq/b-groq")
+	assertV2ModelPresent(t, cfg, "bifrost", "groq/c-groq")
+	assertV2ModelAbsent(t, cfg, "bifrost", "avis/a-avis")
+	if _, ok := cfg.Providers["localai"]; ok {
+		t.Errorf("expected localai provider to be omitted")
+	}
+}
+
+func TestBuildOpenCodeV2ConfigModelExcludeWins(t *testing.T) {
+	m := &ExportModule{}
+
+	models, providers := filterTestModels()
+	cfg := m.buildOpenCodeV2Config(models, providers, "", "", "", "", newOpenCodeFilter("", "", "m-a,m-b", "m-b"))
+
+	assertV2ModelPresent(t, cfg, "localai", "a-local")
+	assertV2ModelAbsent(t, cfg, "localai", "b-local")
+	assertV2ModelAbsent(t, cfg, "bifrost", "groq/b-groq")
+}
+
+func TestParseFilterList(t *testing.T) {
+	cases := []struct {
+		name  string
+		input string
+		want  map[string]bool
+	}{
+		{name: "empty", input: "", want: map[string]bool{}},
+		{name: "single", input: "avis", want: map[string]bool{"avis": true}},
+		{name: "trims and drops empties", input: " avis , ,groq ", want: map[string]bool{"avis": true, "groq": true}},
+		{name: "duplicates collapse", input: "avis,avis", want: map[string]bool{"avis": true}},
+	}
+
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			got := parseFilterList(tt.input)
+			if len(got) != len(tt.want) {
+				t.Fatalf("expected %v, got %v", tt.want, got)
+			}
+			for key := range tt.want {
+				if !got[key] {
+					t.Errorf("expected %q in parsed list, got %v", key, got)
+				}
+			}
+		})
+	}
+}
+
+func TestOpenCodeFilterAllows(t *testing.T) {
+	var nilFilter *opencodeFilter
+	if !nilFilter.allowsProvider("avis") || !nilFilter.allowsModel("m-a") {
+		t.Errorf("expected nil filter to allow everything")
+	}
+
+	empty := newOpenCodeFilter("", "", "", "")
+	if !empty.allowsProvider("avis") || !empty.allowsModel("m-a") {
+		t.Errorf("expected empty filter to allow everything")
+	}
+
+	filter := newOpenCodeFilter("avis,groq", "groq", "m-a,m-b", "m-b")
+	if !filter.allowsProvider("avis") {
+		t.Errorf("expected included provider avis to be allowed")
+	}
+	if filter.allowsProvider("groq") {
+		t.Errorf("expected excluded provider groq to be rejected despite being included")
+	}
+	if filter.allowsProvider("localai") {
+		t.Errorf("expected provider outside include list to be rejected")
+	}
+	if !filter.allowsModel("m-a") {
+		t.Errorf("expected included model m-a to be allowed")
+	}
+	if filter.allowsModel("m-b") {
+		t.Errorf("expected excluded model m-b to be rejected despite being included")
+	}
+	if filter.allowsModel("m-c") {
+		t.Errorf("expected model outside include list to be rejected")
+	}
+}
+
+func TestOpenCodeFilterUnknownIncludes(t *testing.T) {
+	models, providers := filterTestModels()
+	// Add a deployment key that is not a known provider entry.
+	models.Models["m-x"] = llmdb.Model{
+		Capabilities: []string{llmdb.CapabilityReasoning},
+		Deployments:  map[string]llmdb.Deployment{"extra": {ID: "x-extra"}},
+	}
+
+	filter := newOpenCodeFilter("avis,extra,missing-prov", "", "m-a,missing-model", "")
+	unknownModels, unknownProviders := filter.unknownIncludes(models, providers)
+
+	if len(unknownModels) != 1 || unknownModels[0] != "missing-model" {
+		t.Errorf("expected unknown models [missing-model], got %v", unknownModels)
+	}
+	if len(unknownProviders) != 1 || unknownProviders[0] != "missing-prov" {
+		t.Errorf("expected unknown providers [missing-prov], got %v", unknownProviders)
+	}
+
+	var nilFilter *opencodeFilter
+	if unknownModels, unknownProviders := nilFilter.unknownIncludes(models, providers); len(unknownModels) != 0 || len(unknownProviders) != 0 {
+		t.Errorf("expected nil filter to report no unknown includes, got %v %v", unknownModels, unknownProviders)
+	}
+}
+
+func TestParseExportFlagsFilterEnvAndFlagPrecedence(t *testing.T) {
+	envPath := filepath.Join(t.TempDir(), "test.env")
+	if err := os.WriteFile(envPath, []byte("OPENCODE_INCLUDE_PROVIDERS=from-env\nOPENCODE_EXCLUDE_MODELS=from-env-model\n"), 0600); err != nil {
+		t.Fatalf("failed to write env file: %v", err)
+	}
+	defer os.Unsetenv("OPENCODE_INCLUDE_PROVIDERS")
+	defer os.Unsetenv("OPENCODE_EXCLUDE_MODELS")
+
+	newCmd := func(t *testing.T) *cobra.Command {
+		t.Helper()
+		cmd := &cobra.Command{Use: "opencode"}
+		cmd.Flags().String("bifrost-api-key", "", "")
+		cmd.Flags().String("bifrost-url", "", "")
+		cmd.Flags().String("env-file", "", "")
+		cmd.Flags().String("exclude-models", "", "")
+		cmd.Flags().String("exclude-providers", "", "")
+		cmd.Flags().String("include-models", "", "")
+		cmd.Flags().String("include-providers", "", "")
+		cmd.Flags().String("localai-api-key", "", "")
+		cmd.Flags().String("localai-url", "", "")
+		cmd.Flags().BoolP("deploy", "u", false, "")
+		cmd.Flags().Bool("v1", false, "")
+		if err := cmd.Flags().Set("env-file", envPath); err != nil {
+			t.Fatalf("failed to set env-file flag: %v", err)
+		}
+		return cmd
+	}
+
+	t.Run("flag takes precedence over env", func(t *testing.T) {
+		cmd := newCmd(t)
+		if err := cmd.Flags().Set("include-providers", "from-flag"); err != nil {
+			t.Fatalf("failed to set include-providers flag: %v", err)
+		}
+		flags := ParseExportFlags(cmd, nil)
+		if flags.IncludeProviders != "from-flag" {
+			t.Errorf("expected include-providers from flag, got %q", flags.IncludeProviders)
+		}
+		if flags.ExcludeModels != "from-env-model" {
+			t.Errorf("expected exclude-models from env, got %q", flags.ExcludeModels)
+		}
+	})
+
+	t.Run("env used when flag empty", func(t *testing.T) {
+		flags := ParseExportFlags(newCmd(t), nil)
+		if flags.IncludeProviders != "from-env" {
+			t.Errorf("expected include-providers from env, got %q", flags.IncludeProviders)
+		}
+	})
 }
