@@ -81,6 +81,13 @@
           "context": 1000000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-fable-5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -110,6 +117,13 @@
           "context": 1000000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-fable-5.1",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -135,6 +149,13 @@
     "deployments": {
       "avis": {
         "id": "claude-fable-5-2",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-fable-5.2",
         "limit": {
           "context": 1000000,
           "output": 128000
@@ -210,6 +231,13 @@
           "context": 200000,
           "output": 64000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-haiku-4.5",
+        "limit": {
+          "context": 200000,
+          "output": 64000
+        }
       }
     }
   },
@@ -239,6 +267,13 @@
           "context": 1000000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-haiku-5.5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -260,7 +295,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "openrouter": {
+        "id": "anthropic/claude-mythos-5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "claude-mythos-5.1": {
     "name": "Claude Mythos 5.1",
@@ -280,7 +323,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "openrouter": {
+        "id": "anthropic/claude-mythos-5.1",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "claude-mythos-5.2": {
     "name": "Claude Mythos 5.2",
@@ -300,7 +351,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "openrouter": {
+        "id": "anthropic/claude-mythos-5.2",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      }
+    }
   },
   "claude-opus-4.0": {
     "name": "Claude Opus 4",
@@ -342,7 +401,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "openrouter": {
+        "id": "anthropic/claude-opus-4.1",
+        "limit": {
+          "context": 200000,
+          "output": 32000
+        }
+      }
+    }
   },
   "claude-opus-4.5": {
     "name": "Claude Opus 4.5",
@@ -366,6 +433,13 @@
     "deployments": {
       "avis": {
         "id": "claude-opus-4-5",
+        "limit": {
+          "context": 200000,
+          "output": 64000
+        }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-opus-4.5",
         "limit": {
           "context": 200000,
           "output": 64000
@@ -399,6 +473,13 @@
           "context": 1000000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-opus-4.6",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -424,6 +505,13 @@
     "deployments": {
       "avis": {
         "id": "claude-opus-4-7",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-opus-4.7",
         "limit": {
           "context": 1000000,
           "output": 128000
@@ -457,6 +545,13 @@
           "context": 1000000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-opus-4.8",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -482,6 +577,13 @@
     "deployments": {
       "avis": {
         "id": "claude-opus-5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-opus-5",
         "limit": {
           "context": 1000000,
           "output": 128000
@@ -515,6 +617,13 @@
           "context": 1000000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-opus-5.5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -540,6 +649,13 @@
     "deployments": {
       "avis": {
         "id": "claude-opus-5-6",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-opus-5.6",
         "limit": {
           "context": 1000000,
           "output": 128000
@@ -594,6 +710,13 @@
           "context": 200000,
           "output": 64000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-sonnet-4.5",
+        "limit": {
+          "context": 200000,
+          "output": 64000
+        }
       }
     }
   },
@@ -623,6 +746,13 @@
           "context": 1000000,
           "output": 64000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-sonnet-4.6",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -648,6 +778,13 @@
     "deployments": {
       "avis": {
         "id": "claude-sonnet-5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-sonnet-5",
         "limit": {
           "context": 1000000,
           "output": 128000
@@ -681,6 +818,13 @@
           "context": 1000000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-sonnet-5.5",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
       }
     }
   },
@@ -706,6 +850,13 @@
     "deployments": {
       "avis": {
         "id": "claude-sonnet-5-6",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "anthropic/claude-sonnet-5.6",
         "limit": {
           "context": 1000000,
           "output": 128000
@@ -736,6 +887,13 @@
     "deployments": {
       "avis": {
         "id": "deepseek-r1-0528",
+        "limit": {
+          "context": 131072,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "deepseek/deepseek-r1-0528",
         "limit": {
           "context": 131072,
           "output": 65536
@@ -788,6 +946,13 @@
             }
           }
         ]
+      },
+      "openrouter": {
+        "id": "deepseek/deepseek-v4-flash",
+        "limit": {
+          "context": 1000000,
+          "output": 384000
+        }
       }
     }
   },
@@ -820,6 +985,13 @@
       },
       "opencode-go": {
         "id": "deepseek-v4-pro",
+        "limit": {
+          "context": 1000000,
+          "output": 384000
+        }
+      },
+      "openrouter": {
+        "id": "deepseek/deepseek-v4-pro",
         "limit": {
           "context": 1000000,
           "output": 384000
@@ -863,6 +1035,13 @@
       },
       "opencode-zen": {
         "id": "deepseek-v4.1-flash",
+        "limit": {
+          "context": 1000000,
+          "output": 384000
+        }
+      },
+      "openrouter": {
+        "id": "deepseek/deepseek-v4.1-flash",
         "limit": {
           "context": 1000000,
           "output": 384000
@@ -958,6 +1137,13 @@
           "context": 1048576,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "google/gemini-2.5-flash-lite",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
       }
     }
   },
@@ -1042,6 +1228,13 @@
           "context": 1048576,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "google/gemini-3-flash-preview",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
       }
     }
   },
@@ -1091,6 +1284,13 @@
           "context": 1048576,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "google/gemini-3.1-flash-lite",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
       }
     }
   },
@@ -1115,6 +1315,13 @@
     "deployments": {
       "avis": {
         "id": "gemini-3-1-pro-preview",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "google/gemini-3.1-pro-preview",
         "limit": {
           "context": 1048576,
           "output": 65536
@@ -1147,6 +1354,13 @@
           "context": 1048576,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "google/gemini-3.5-flash-lite",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
       }
     }
   },
@@ -1171,6 +1385,13 @@
     "deployments": {
       "avis": {
         "id": "gemini-3-5-flash",
+        "limit": {
+          "context": 1048576,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "google/gemini-3.5-flash",
         "limit": {
           "context": 1048576,
           "output": 65536
@@ -1286,6 +1507,23 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "google/gemma-4-26b-a4b-it",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        },
+        "variants": [
+          {
+            "id": "google/gemma-4-26b-a4b-it:free",
+            "name": "Free",
+            "limit": {
+              "context": 262144,
+              "output": 262144
+            }
+          }
+        ]
       }
     }
   },
@@ -1329,6 +1567,23 @@
           "context": 131072,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "google/gemma-4-31b-it",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        },
+        "variants": [
+          {
+            "id": "google/gemma-4-31b-it:free",
+            "name": "Free",
+            "limit": {
+              "context": 262144,
+              "output": 262144
+            }
+          }
+        ]
       }
     }
   },
@@ -1365,6 +1620,13 @@
         "limit": {
           "context": 131072,
           "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "z-ai/glm-4.7-flash",
+        "limit": {
+          "context": 202752,
+          "output": 131072
         }
       }
     }
@@ -1403,6 +1665,13 @@
           "context": 131072,
           "output": 16384
         }
+      },
+      "openrouter": {
+        "id": "z-ai/glm-4.7",
+        "limit": {
+          "context": 202752,
+          "output": 131072
+        }
       }
     }
   },
@@ -1429,6 +1698,13 @@
     "deployments": {
       "avis": {
         "id": "glm-5",
+        "limit": {
+          "context": 202752,
+          "output": 131072
+        }
+      },
+      "openrouter": {
+        "id": "z-ai/glm-5",
         "limit": {
           "context": 202752,
           "output": 131072
@@ -1470,6 +1746,13 @@
           "context": 202752,
           "output": 32768
         }
+      },
+      "openrouter": {
+        "id": "z-ai/glm-5.1",
+        "limit": {
+          "context": 202752,
+          "output": 131072
+        }
       }
     }
   },
@@ -1503,6 +1786,13 @@
       },
       "opencode-go": {
         "id": "glm-5.2",
+        "limit": {
+          "context": 1000000,
+          "output": 131072
+        }
+      },
+      "openrouter": {
+        "id": "z-ai/glm-5.2",
         "limit": {
           "context": 1000000,
           "output": 131072
@@ -1544,6 +1834,13 @@
           "context": 1000000,
           "output": 131072
         }
+      },
+      "openrouter": {
+        "id": "z-ai/glm-5.3-flash",
+        "limit": {
+          "context": 1000000,
+          "output": 131072
+        }
       }
     }
   },
@@ -1580,6 +1877,23 @@
           "context": 1000000,
           "output": 131072
         }
+      },
+      "openrouter": {
+        "id": "z-ai/glm-5.3",
+        "limit": {
+          "context": 1000000,
+          "output": 131072
+        },
+        "variants": [
+          {
+            "id": "z-ai/glm-5.3:free",
+            "name": "Free",
+            "limit": {
+              "context": 1000000,
+              "output": 131072
+            }
+          }
+        ]
       }
     }
   },
@@ -1604,6 +1918,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-4o",
+        "limit": {
+          "context": 128000,
+          "output": 16384
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-4o",
         "limit": {
           "context": 128000,
           "output": 16384
@@ -1636,6 +1957,13 @@
           "context": 1047576,
           "output": 32768
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-4.1-mini",
+        "limit": {
+          "context": 1047576,
+          "output": 32768
+        }
       }
     }
   },
@@ -1660,6 +1988,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-4-1",
+        "limit": {
+          "context": 1047576,
+          "output": 32768
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-4.1",
         "limit": {
           "context": 1047576,
           "output": 32768
@@ -1692,6 +2027,13 @@
           "context": 400000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5-nano",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
       }
     }
   },
@@ -1720,6 +2062,13 @@
           "context": 400000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5-mini",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
       }
     }
   },
@@ -1744,6 +2093,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-5",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5",
         "limit": {
           "context": 400000,
           "output": 128000
@@ -1796,6 +2152,13 @@
           "context": 400000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.1",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
       }
     }
   },
@@ -1817,7 +2180,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "openrouter": {
+        "id": "openai/gpt-5.1-codex-mini",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.1-codex": {
     "name": "GPT 5.1 Codex",
@@ -1837,7 +2208,15 @@
       "input": ["text", "image"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "openrouter": {
+        "id": "openai/gpt-5.1-codex",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.2": {
     "name": "GPT 5.2",
@@ -1864,6 +2243,13 @@
           "context": 400000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.2",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
       }
     }
   },
@@ -1885,7 +2271,15 @@
       "input": ["text", "image", "pdf"],
       "output": ["text"]
     },
-    "deployments": {}
+    "deployments": {
+      "openrouter": {
+        "id": "openai/gpt-5.2-codex",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      }
+    }
   },
   "gpt-5.3-codex": {
     "name": "GPT 5.3 Codex",
@@ -1908,6 +2302,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-5-3-codex",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.3-codex",
         "limit": {
           "context": 400000,
           "output": 128000
@@ -1940,6 +2341,13 @@
           "context": 400000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.4-nano",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
       }
     }
   },
@@ -1964,6 +2372,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-5-4-mini",
+        "limit": {
+          "context": 400000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.4-mini",
         "limit": {
           "context": 400000,
           "output": 128000
@@ -1996,6 +2411,13 @@
           "context": 1050000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.4",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
       }
     }
   },
@@ -2019,6 +2441,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-5-4-pro",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.4-pro",
         "limit": {
           "context": 1050000,
           "output": 128000
@@ -2047,6 +2476,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-5-5",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.5",
         "limit": {
           "context": 1050000,
           "output": 128000
@@ -2080,6 +2516,13 @@
           "context": 1050000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.6-luna",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
       }
     }
   },
@@ -2105,6 +2548,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-5-6-terra",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.6-terra",
         "limit": {
           "context": 1050000,
           "output": 128000
@@ -2138,6 +2588,13 @@
           "context": 1050000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-5.6-sol",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
       }
     }
   },
@@ -2163,6 +2620,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-6-luna",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-6-luna",
         "limit": {
           "context": 1050000,
           "output": 128000
@@ -2196,6 +2660,13 @@
           "context": 1050000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-6-sol",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
       }
     }
   },
@@ -2221,6 +2692,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-6-astra",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-6-astra",
         "limit": {
           "context": 1050000,
           "output": 128000
@@ -2254,6 +2732,13 @@
           "context": 1050000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-6.1-terra",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
       }
     }
   },
@@ -2279,6 +2764,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-6-1-sol",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-6.1-sol",
         "limit": {
           "context": 1050000,
           "output": 128000
@@ -2312,6 +2804,13 @@
           "context": 1050000,
           "output": 128000
         }
+      },
+      "openrouter": {
+        "id": "openai/gpt-6.2-sol",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
       }
     }
   },
@@ -2337,6 +2836,13 @@
     "deployments": {
       "avis": {
         "id": "gpt-6-2-astra",
+        "limit": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-6.2-astra",
         "limit": {
           "context": 1050000,
           "output": 128000
@@ -2379,16 +2885,11 @@
         }
       },
       "openrouter": {
-        "variants": [
-          {
-            "id": "openai/gpt-oss-20b:free",
-            "name": "Free",
-            "limit": {
-              "context": 131072,
-              "output": 32768
-            }
-          }
-        ]
+        "id": "openai/gpt-oss-20b",
+        "limit": {
+          "context": 131072,
+          "output": 131072
+        }
       },
       "nvidia": {
         "id": "openai/gpt-oss-20b",
@@ -2460,6 +2961,13 @@
         "limit": {
           "context": 131072,
           "output": 32768
+        }
+      },
+      "openrouter": {
+        "id": "openai/gpt-oss-120b",
+        "limit": {
+          "context": 131072,
+          "output": 131072
         }
       }
     }
@@ -2629,6 +3137,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "moonshotai/kimi-k2.5",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        }
       }
     }
   },
@@ -2665,6 +3180,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "moonshotai/kimi-k2.6",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        }
       }
     }
   },
@@ -2697,6 +3219,13 @@
       },
       "opencode-go": {
         "id": "kimi-k2.7-code",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        }
+      },
+      "openrouter": {
+        "id": "moonshotai/kimi-k2.7-code",
         "limit": {
           "context": 262144,
           "output": 262144
@@ -2738,6 +3267,13 @@
           "context": 1048576,
           "output": 131072
         }
+      },
+      "openrouter": {
+        "id": "moonshotai/kimi-k3",
+        "limit": {
+          "context": 1048576,
+          "output": 131072
+        }
       }
     }
   },
@@ -2760,18 +3296,6 @@
     },
     "deployments": {
       "kilo": {
-        "variants": [
-          {
-            "id": "poolside/laguna-m.1:free",
-            "name": "Free",
-            "limit": {
-              "context": 262144,
-              "output": 32768
-            }
-          }
-        ]
-      },
-      "openrouter": {
         "variants": [
           {
             "id": "poolside/laguna-m.1:free",
@@ -2826,18 +3350,6 @@
             }
           }
         ]
-      },
-      "openrouter": {
-        "variants": [
-          {
-            "id": "poolside/laguna-s-2.1:free",
-            "name": "Free",
-            "limit": {
-              "context": 262144,
-              "output": 32768
-            }
-          }
-        ]
       }
     }
   },
@@ -2862,18 +3374,6 @@
         "variants": [
           {
             "id": "ling-3.0-flash-free",
-            "name": "Free",
-            "limit": {
-              "context": 262144,
-              "output": 32768
-            }
-          }
-        ]
-      },
-      "openrouter": {
-        "variants": [
-          {
-            "id": "inclusionai/ling-3.0-flash:free",
             "name": "Free",
             "limit": {
               "context": 262144,
@@ -2949,6 +3449,13 @@
           "context": 131072,
           "output": 4096
         }
+      },
+      "openrouter": {
+        "id": "meta-llama/llama-3.1-8b-instruct",
+        "limit": {
+          "context": 131072,
+          "output": 4096
+        }
       }
     }
   },
@@ -2973,6 +3480,13 @@
     "deployments": {
       "avis": {
         "id": "llama-3-1-70b-instruct",
+        "limit": {
+          "context": 131072,
+          "output": 4096
+        }
+      },
+      "openrouter": {
+        "id": "meta-llama/llama-3.1-70b-instruct",
         "limit": {
           "context": 131072,
           "output": 4096
@@ -3041,6 +3555,13 @@
     "deployments": {
       "avis": {
         "id": "llama-3-2-3b-instruct",
+        "limit": {
+          "context": 131072,
+          "output": 4096
+        }
+      },
+      "openrouter": {
+        "id": "meta-llama/llama-3.2-3b-instruct",
         "limit": {
           "context": 131072,
           "output": 4096
@@ -3114,6 +3635,13 @@
           "context": 131072,
           "output": 16384
         }
+      },
+      "openrouter": {
+        "id": "meta-llama/llama-3.3-70b-instruct",
+        "limit": {
+          "context": 131072,
+          "output": 4096
+        }
       }
     }
   },
@@ -3162,6 +3690,13 @@
           "context": 1048576,
           "output": 16384
         }
+      },
+      "openrouter": {
+        "id": "meta-llama/llama-4-scout",
+        "limit": {
+          "context": 1048576,
+          "output": 16384
+        }
       }
     }
   },
@@ -3187,6 +3722,13 @@
     "deployments": {
       "avis": {
         "id": "llama-4-maverick",
+        "limit": {
+          "context": 1048576,
+          "output": 16384
+        }
+      },
+      "openrouter": {
+        "id": "meta-llama/llama-4-maverick",
         "limit": {
           "context": 1048576,
           "output": 16384
@@ -3299,6 +3841,13 @@
           "context": 204800,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "minimax/minimax-m2.5",
+        "limit": {
+          "context": 204800,
+          "output": 131072
+        }
       }
     }
   },
@@ -3333,6 +3882,13 @@
       },
       "opencode-go": {
         "id": "minimax-m2.7",
+        "limit": {
+          "context": 204800,
+          "output": 131072
+        }
+      },
+      "openrouter": {
+        "id": "minimax/minimax-m2.7",
         "limit": {
           "context": 204800,
           "output": 131072
@@ -3375,6 +3931,13 @@
           "context": 1048576,
           "output": 131072
         }
+      },
+      "openrouter": {
+        "id": "minimax/minimax-m3",
+        "limit": {
+          "context": 1048576,
+          "output": 524288
+        }
       }
     }
   },
@@ -3411,6 +3974,13 @@
           "context": 131072,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "meta/muse-glimmer-30b",
+        "limit": {
+          "context": 131072,
+          "output": 131072
+        }
       }
     }
   },
@@ -3446,6 +4016,13 @@
         "limit": {
           "context": 786432,
           "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "meta/muse-glimmer-1.5",
+        "limit": {
+          "context": 1048576,
+          "output": 1048576
         }
       }
     }
@@ -3503,18 +4080,6 @@
           "context": 262144,
           "output": 65536
         }
-      },
-      "openrouter": {
-        "variants": [
-          {
-            "id": "nvidia/nemotron-3-nano-30b-a3b:free",
-            "name": "Free",
-            "limit": {
-              "context": 262144,
-              "output": 262144
-            }
-          }
-        ]
       }
     }
   },
@@ -3610,16 +4175,11 @@
         ]
       },
       "openrouter": {
-        "variants": [
-          {
-            "id": "nvidia/nemotron-3-super-120b-a12b:free",
-            "name": "Free",
-            "limit": {
-              "context": 262144,
-              "output": 262144
-            }
-          }
-        ]
+        "id": "nvidia/nemotron-3-super-120b-a12b",
+        "limit": {
+          "context": 1000000,
+          "output": 256000
+        }
       }
     }
   },
@@ -3663,6 +4223,11 @@
         ]
       },
       "openrouter": {
+        "id": "nvidia/nemotron-3-ultra-550b-a55b",
+        "limit": {
+          "context": 1000000,
+          "output": 128000
+        },
         "variants": [
           {
             "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -3735,6 +4300,11 @@
         ]
       },
       "openrouter": {
+        "id": "nvidia/nemotron-3.5-lightning",
+        "limit": {
+          "context": 262144,
+          "output": 262144
+        },
         "variants": [
           {
             "id": "nvidia/nemotron-3.5-lightning:free",
@@ -3775,18 +4345,6 @@
             "limit": {
               "context": 256000,
               "output": 64000
-            }
-          }
-        ]
-      },
-      "openrouter": {
-        "variants": [
-          {
-            "id": "cohere/north-mini-code:free",
-            "name": "Free",
-            "limit": {
-              "context": 262144,
-              "output": 65536
             }
           }
         ]
@@ -3879,6 +4437,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3-coder-30b-a3b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
@@ -3904,6 +4469,13 @@
     "deployments": {
       "avis": {
         "id": "qwen3-coder",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3-coder",
         "limit": {
           "context": 262144,
           "output": 65536
@@ -3938,6 +4510,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3-coder-next",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
@@ -3962,6 +4541,13 @@
     "deployments": {
       "avis": {
         "id": "qwen3-next-80b-a3b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3-next-80b-a3b-instruct",
         "limit": {
           "context": 262144,
           "output": 32768
@@ -4057,6 +4643,13 @@
           "context": 262144,
           "output": 32768
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3-vl-8b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
       }
     }
   },
@@ -4103,6 +4696,13 @@
     "deployments": {
       "avis": {
         "id": "qwen3-vl-30b-a3b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3-vl-30b-a3b-instruct",
         "limit": {
           "context": 262144,
           "output": 32768
@@ -4199,6 +4799,13 @@
           "context": 262144,
           "output": 32768
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3-vl-235b-a22b-instruct",
+        "limit": {
+          "context": 262144,
+          "output": 32768
+        }
       }
     }
   },
@@ -4288,6 +4895,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.5-9b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
@@ -4312,6 +4926,13 @@
     "deployments": {
       "avis": {
         "id": "qwen3-5-27b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.5-27b",
         "limit": {
           "context": 262144,
           "output": 65536
@@ -4344,6 +4965,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.5-35b-a3b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
@@ -4372,6 +5000,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.5-122b-a10b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
@@ -4396,6 +5031,13 @@
     "deployments": {
       "avis": {
         "id": "qwen3-5-397b-a17b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.5-397b-a17b",
         "limit": {
           "context": 262144,
           "output": 65536
@@ -4435,6 +5077,13 @@
           "context": 204800,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.6-27b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
@@ -4471,6 +5120,13 @@
           "context": 262144,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.6-35b-a3b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
@@ -4503,6 +5159,13 @@
       },
       "opencode-go": {
         "id": "qwen3.6-plus",
+        "limit": {
+          "context": 1000000,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.6-plus",
         "limit": {
           "context": 1000000,
           "output": 65536
@@ -4564,6 +5227,13 @@
           "context": 1000000,
           "output": 65536
         }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.7-plus",
+        "limit": {
+          "context": 1000000,
+          "output": 65536
+        }
       }
     }
   },
@@ -4596,6 +5266,13 @@
       },
       "opencode-go": {
         "id": "qwen3.7-max",
+        "limit": {
+          "context": 1000000,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.7-max",
         "limit": {
           "context": 1000000,
           "output": 65536
@@ -4633,6 +5310,13 @@
         "id": "qwen3.8-27b",
         "limit": {
           "context": 163840,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.8-27b",
+        "limit": {
+          "context": 262144,
           "output": 65536
         }
       }
@@ -4696,6 +5380,13 @@
       },
       "opencode-go": {
         "id": "qwen3.8-flash",
+        "limit": {
+          "context": 1000000,
+          "output": 131072
+        }
+      },
+      "openrouter": {
+        "id": "qwen/qwen3.8-flash",
         "limit": {
           "context": 1000000,
           "output": 131072
@@ -4781,6 +5472,13 @@
             }
           }
         ]
+      },
+      "openrouter": {
+        "id": "qwen/qwen4-35b-a3b",
+        "limit": {
+          "context": 1048576,
+          "output": 131072
+        }
       }
     }
   },
@@ -4863,6 +5561,13 @@
       },
       "localai": {
         "id": "ternary-bonsai-2-27b",
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
+      "openrouter": {
+        "id": "prism-ml/ternary-bonsai-2-27b",
         "limit": {
           "context": 262144,
           "output": 65536
