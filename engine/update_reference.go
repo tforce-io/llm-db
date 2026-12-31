@@ -25,12 +25,15 @@ const (
 	bifrostModelParametersURL = "https://getbifrost.ai/datasheet/model-parameters"
 	opencodeAPIURL            = "https://models.dev/api.json"
 	opencodeModelsURL         = "https://models.dev/models.json"
+	openrouterModelsURL       = "https://openrouter.ai/api/v1/models?output_modalities=all" // the API lists only text models by default
 
 	// Limits one whole request, body included; the largest refs file is about 30 MB.
 	downloadTimeout = 2 * time.Minute
 
 	avisModelIDKey = "modelId"
 	avisPageLimit  = 100 // the API rejects a higher limit
+
+	openrouterModelIDKey = "id"
 )
 
 // UpdateReferenceModule handles updating of refs JSON files from their sources.
@@ -69,6 +72,13 @@ func (m *UpdateReferenceModule) OpenCode(ctx context.Context) error {
 	return m.updateFiles(ctx, []refsFile{
 		{url: opencodeAPIURL, path: opencodeAPIPath, fetch: fetchURL, format: m.formatter.OpenCodeAPI},
 		{url: opencodeModelsURL, path: opencodeModelsPath, fetch: fetchURL, format: m.formatter.OpenCodeModels},
+	})
+}
+
+// Updates openrouter refs JSON file.
+func (m *UpdateReferenceModule) OpenRouter(ctx context.Context) error {
+	return m.updateFiles(ctx, []refsFile{
+		{url: openrouterModelsURL, path: openrouterModelsPath, fetch: fetchOpenRouterModels, format: m.formatter.OpenRouterModels},
 	})
 }
 
@@ -132,7 +142,7 @@ func fetchAvisModels(ctx context.Context, client *http.Client, url string) ([]by
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch models at offset %d: %w", offset, err)
 		}
-		pageModels, err := parseAvisPage(body)
+		pageModels, err := parseModelPage(body, avisModelIDKey)
 		if err != nil {
 			return nil, fmt.Errorf("failed to parse models at offset %d: %w", offset, err)
 		}
@@ -149,6 +159,23 @@ func fetchAvisModels(ctx context.Context, client *http.Client, url string) ([]by
 		models = append(models, pageModels...)
 	}
 
+	if len(models) == 0 {
+		return nil, errors.New("catalog has no models")
+	}
+	return models.MarshalJSON()
+}
+
+// Returns all models of the openrouter catalog at url as one JSON object keyed by model ID.
+// One request is enough: the API returns the full list unless a limit or an offset is given.
+func fetchOpenRouterModels(ctx context.Context, client *http.Client, url string) ([]byte, error) {
+	body, err := fetchURL(ctx, client, url)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch models: %w", err)
+	}
+	models, err := parseModelPage(body, openrouterModelIDKey)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse models: %w", err)
+	}
 	if len(models) == 0 {
 		return nil, errors.New("catalog has no models")
 	}
@@ -179,23 +206,23 @@ func fetchURL(ctx context.Context, client *http.Client, url string) ([]byte, err
 	return body, nil
 }
 
-// Moves the model ID of an avis catalog entry from its fields to the member key; other fields stay as they are.
-func keyAvisModel(entry json.RawMessage) (rawMember, error) {
+// Moves the model ID of a catalog entry from its idKey field to the member key; other fields stay as they are.
+func keyModel(entry json.RawMessage, idKey string) (rawMember, error) {
 	var fields rawObject
 	if err := json.Unmarshal(entry, &fields); err != nil {
 		return rawMember{}, err
 	}
 
-	idIndex := slices.IndexFunc(fields, func(field rawMember) bool { return field.key == avisModelIDKey })
+	idIndex := slices.IndexFunc(fields, func(field rawMember) bool { return field.key == idKey })
 	if idIndex < 0 {
-		return rawMember{}, fmt.Errorf("missing %s", avisModelIDKey)
+		return rawMember{}, fmt.Errorf("missing %s", idKey)
 	}
 	var modelID string
 	if err := json.Unmarshal(fields[idIndex].value, &modelID); err != nil {
-		return rawMember{}, fmt.Errorf("failed to parse %s: %w", avisModelIDKey, err)
+		return rawMember{}, fmt.Errorf("failed to parse %s: %w", idKey, err)
 	}
 	if modelID == "" {
-		return rawMember{}, fmt.Errorf("empty %s", avisModelIDKey)
+		return rawMember{}, fmt.Errorf("empty %s", idKey)
 	}
 
 	value, err := slices.Delete(fields, idIndex, idIndex+1).MarshalJSON()
@@ -205,9 +232,9 @@ func keyAvisModel(entry json.RawMessage) (rawMember, error) {
 	return rawMember{key: modelID, value: value}, nil
 }
 
-// Parses one page of the avis catalog into members keyed by model ID.
-// A page without "data" is an error, so it is never mistaken for the empty page that ends the catalog.
-func parseAvisPage(body []byte) (rawObject, error) {
+// Parses one page of a catalog, which lists its models in "data", into members keyed by the idKey field.
+// A page without "data" is an error, so it is never mistaken for the empty page that ends a paginated catalog.
+func parseModelPage(body []byte, idKey string) (rawObject, error) {
 	var page struct {
 		Models []json.RawMessage `json:"data"`
 	}
@@ -220,7 +247,7 @@ func parseAvisPage(body []byte) (rawObject, error) {
 
 	models := make(rawObject, 0, len(page.Models))
 	for i, entry := range page.Models {
-		model, err := keyAvisModel(entry)
+		model, err := keyModel(entry, idKey)
 		if err != nil {
 			return nil, fmt.Errorf("failed to parse model %d: %w", i, err)
 		}
@@ -268,6 +295,17 @@ func UpdateReferenceCmd() *cobra.Command {
 		},
 	}
 	rootCmd.AddCommand(opencodeCmd)
+
+	openrouterCmd := &cobra.Command{
+		Use:   "openrouter",
+		Short: "Update openrouter models.json from openrouter.ai.",
+		Run: func(cmd *cobra.Command, args []string) {
+			logger := InitApp()
+			m := NewUpdateReferenceModule(logger, "openrouter")
+			m.logError(m.OpenRouter(cmd.Context()))
+		},
+	}
+	rootCmd.AddCommand(openrouterCmd)
 	return rootCmd
 }
 

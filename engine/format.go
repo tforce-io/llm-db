@@ -21,6 +21,7 @@ const (
 	opencodeAPIPath            = "json/refs/opencode/api.json"
 	bifrostDatasheetPath       = "json/refs/bifrost/datasheet.json"
 	bifrostModelParametersPath = "json/refs/bifrost/model-parameters.json"
+	openrouterModelsPath       = "json/refs/openrouter/models.json"
 )
 
 // FormatModule handles reformatting of refs JSON files.
@@ -58,6 +59,11 @@ func (m *FormatModule) OpenCodeAPI(inputPath, outputPath string) error {
 // Reformat opencode models JSON file.
 func (m *FormatModule) OpenCodeModels(inputPath, outputPath string) error {
 	return m.formatRefsFile(inputPath, outputPath, true, nil)
+}
+
+// Reformat an openrouter models JSON file.
+func (m *FormatModule) OpenRouterModels(inputPath, outputPath string) error {
+	return m.formatRefsFile(inputPath, outputPath, false, nil)
 }
 
 // Reads a refs JSON file, reformats it with formatRefs, and writes it to outputPath.
