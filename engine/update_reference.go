@@ -5,11 +5,14 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/rs/zerolog"
@@ -17,13 +20,17 @@ import (
 )
 
 const (
+	avisModelsURL             = "https://api.avis.net/api/v1/catalog/models"
 	bifrostDatasheetURL       = "https://getbifrost.ai/datasheet"
 	bifrostModelParametersURL = "https://getbifrost.ai/datasheet/model-parameters"
 	opencodeAPIURL            = "https://models.dev/api.json"
 	opencodeModelsURL         = "https://models.dev/models.json"
 
-	// Limits one whole download, body included; the largest refs file is about 30 MB.
+	// Limits one whole request, body included; the largest refs file is about 30 MB.
 	downloadTimeout = 2 * time.Minute
+
+	avisModelIDKey = "modelId"
+	avisPageLimit  = 100 // the API rejects a higher limit
 )
 
 // UpdateReferenceModule handles updating of refs JSON files from their sources.
@@ -42,28 +49,35 @@ func NewUpdateReferenceModule(logger zerolog.Logger, cmdName string) *UpdateRefe
 	}
 }
 
+// Updates avis refs JSON file.
+func (m *UpdateReferenceModule) Avis(ctx context.Context) error {
+	return m.updateFiles(ctx, []refsFile{
+		{url: avisModelsURL, path: avisModelsPath, fetch: fetchAvisModels, format: m.formatter.AvisModels},
+	})
+}
+
 // Updates bifrost refs JSON files.
 func (m *UpdateReferenceModule) Bifrost(ctx context.Context) error {
 	return m.updateFiles(ctx, []refsFile{
-		{url: bifrostDatasheetURL, path: bifrostDatasheetPath, format: m.formatter.BifrostDatasheet},
-		{url: bifrostModelParametersURL, path: bifrostModelParametersPath, format: m.formatter.BifrostModelParameters},
+		{url: bifrostDatasheetURL, path: bifrostDatasheetPath, fetch: fetchURL, format: m.formatter.BifrostDatasheet},
+		{url: bifrostModelParametersURL, path: bifrostModelParametersPath, fetch: fetchURL, format: m.formatter.BifrostModelParameters},
 	})
 }
 
 // Updates opencode refs JSON files.
 func (m *UpdateReferenceModule) OpenCode(ctx context.Context) error {
 	return m.updateFiles(ctx, []refsFile{
-		{url: opencodeAPIURL, path: opencodeAPIPath, format: m.formatter.OpenCodeAPI},
-		{url: opencodeModelsURL, path: opencodeModelsPath, format: m.formatter.OpenCodeModels},
+		{url: opencodeAPIURL, path: opencodeAPIPath, fetch: fetchURL, format: m.formatter.OpenCodeAPI},
+		{url: opencodeModelsURL, path: opencodeModelsPath, fetch: fetchURL, format: m.formatter.OpenCodeModels},
 	})
 }
 
-// Downloads url and writes its content verbatim to outputPath.
-func (m *UpdateReferenceModule) downloadFile(ctx context.Context, url, outputPath string) error {
-	m.logger.Info().Str("url", url).Msg("Downloading...")
-	content, err := fetchURL(ctx, m.client, url)
+// Downloads file and writes its fetched content, not yet formatted, to outputPath.
+func (m *UpdateReferenceModule) downloadFile(ctx context.Context, file refsFile, outputPath string) error {
+	m.logger.Info().Str("url", file.url).Msg("Downloading...")
+	content, err := file.fetch(ctx, m.client, file.url)
 	if err != nil {
-		return fmt.Errorf("failed to download %s: %w", url, err)
+		return fmt.Errorf("failed to download %s: %w", file.url, err)
 	}
 	m.logger.Info().Int("bytes", len(content)).Msg("Downloaded.")
 
@@ -90,7 +104,7 @@ func (m *UpdateReferenceModule) updateFiles(ctx context.Context, files []refsFil
 	defer m.removeDownloadDir(downloadDir)
 
 	for _, file := range files {
-		if err := m.downloadFile(ctx, file.url, filepath.Join(downloadDir, filepath.Base(file.path))); err != nil {
+		if err := m.downloadFile(ctx, file, filepath.Join(downloadDir, filepath.Base(file.path))); err != nil {
 			return err
 		}
 	}
@@ -105,6 +119,40 @@ func (m *UpdateReferenceModule) updateFiles(ctx context.Context, files []refsFil
 // Decorator to log error occurred when calling handlers.
 func (m *UpdateReferenceModule) logError(err error) {
 	logProgramError(m.logger, err)
+}
+
+// Returns all models of the paginated avis catalog at url as one JSON object keyed by model ID.
+// Pages are requested until an empty one. A repeated model is an error, because it means the catalog
+// shifted between pages or the offset is ignored, which would never reach an empty page.
+func fetchAvisModels(ctx context.Context, client *http.Client, url string) ([]byte, error) {
+	var models rawObject
+	seenIDs := make(map[string]bool)
+	for offset := 0; ; offset += avisPageLimit {
+		body, err := fetchURL(ctx, client, fmt.Sprintf("%s?limit=%d&offset=%d", url, avisPageLimit, offset))
+		if err != nil {
+			return nil, fmt.Errorf("failed to fetch models at offset %d: %w", offset, err)
+		}
+		pageModels, err := parseAvisPage(body)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse models at offset %d: %w", offset, err)
+		}
+		if len(pageModels) == 0 {
+			break
+		}
+
+		for _, model := range pageModels {
+			if seenIDs[model.key] {
+				return nil, fmt.Errorf("model %s at offset %d is repeated", model.key, offset)
+			}
+			seenIDs[model.key] = true
+		}
+		models = append(models, pageModels...)
+	}
+
+	if len(models) == 0 {
+		return nil, errors.New("catalog has no models")
+	}
+	return models.MarshalJSON()
 }
 
 // Returns the body of url; any status other than 200 is an error.
@@ -131,12 +179,73 @@ func fetchURL(ctx context.Context, client *http.Client, url string) ([]byte, err
 	return body, nil
 }
 
+// Moves the model ID of an avis catalog entry from its fields to the member key; other fields stay as they are.
+func keyAvisModel(entry json.RawMessage) (rawMember, error) {
+	var fields rawObject
+	if err := json.Unmarshal(entry, &fields); err != nil {
+		return rawMember{}, err
+	}
+
+	idIndex := slices.IndexFunc(fields, func(field rawMember) bool { return field.key == avisModelIDKey })
+	if idIndex < 0 {
+		return rawMember{}, fmt.Errorf("missing %s", avisModelIDKey)
+	}
+	var modelID string
+	if err := json.Unmarshal(fields[idIndex].value, &modelID); err != nil {
+		return rawMember{}, fmt.Errorf("failed to parse %s: %w", avisModelIDKey, err)
+	}
+	if modelID == "" {
+		return rawMember{}, fmt.Errorf("empty %s", avisModelIDKey)
+	}
+
+	value, err := slices.Delete(fields, idIndex, idIndex+1).MarshalJSON()
+	if err != nil {
+		return rawMember{}, fmt.Errorf("failed to marshal model %s: %w", modelID, err)
+	}
+	return rawMember{key: modelID, value: value}, nil
+}
+
+// Parses one page of the avis catalog into members keyed by model ID.
+// A page without "data" is an error, so it is never mistaken for the empty page that ends the catalog.
+func parseAvisPage(body []byte) (rawObject, error) {
+	var page struct {
+		Models []json.RawMessage `json:"data"`
+	}
+	if err := json.Unmarshal(body, &page); err != nil {
+		return nil, fmt.Errorf("failed to parse page: %w", err)
+	}
+	if page.Models == nil {
+		return nil, errors.New("page has no data")
+	}
+
+	models := make(rawObject, 0, len(page.Models))
+	for i, entry := range page.Models {
+		model, err := keyAvisModel(entry)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse model %d: %w", i, err)
+		}
+		models = append(models, model)
+	}
+	return models, nil
+}
+
 // Defines Cobra Command for UpdateReference module.
 func UpdateReferenceCmd() *cobra.Command {
 	rootCmd := &cobra.Command{
 		Use:   "update-reference",
 		Short: "Download and reformat refs JSON files.",
 	}
+
+	avisCmd := &cobra.Command{
+		Use:   "avis",
+		Short: "Update avis models.json from api.avis.net.",
+		Run: func(cmd *cobra.Command, args []string) {
+			logger := InitApp()
+			m := NewUpdateReferenceModule(logger, "avis")
+			m.logError(m.Avis(cmd.Context()))
+		},
+	}
+	rootCmd.AddCommand(avisCmd)
 
 	bifrostCmd := &cobra.Command{
 		Use:   "bifrost",
@@ -162,9 +271,10 @@ func UpdateReferenceCmd() *cobra.Command {
 	return rootCmd
 }
 
-// refsFile is a refs JSON file with the source it is downloaded from and its formatter.
+// refsFile is a refs JSON file with the source it is downloaded from, its fetcher and its formatter.
 type refsFile struct {
 	url    string
 	path   string
+	fetch  func(ctx context.Context, client *http.Client, url string) ([]byte, error)
 	format func(inputPath, outputPath string) error
 }

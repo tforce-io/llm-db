@@ -16,6 +16,7 @@ import (
 )
 
 const (
+	avisModelsPath             = "json/refs/avis/models.json"
 	opencodeModelsPath         = "json/refs/opencode/models.json"
 	opencodeAPIPath            = "json/refs/opencode/api.json"
 	bifrostDatasheetPath       = "json/refs/bifrost/datasheet.json"
@@ -32,6 +33,11 @@ func NewFormatModule(logger zerolog.Logger, cmdName string) *FormatModule {
 	return &FormatModule{
 		logger: logger.With().Str("module", "format").Str("cmd", cmdName).Logger(),
 	}
+}
+
+// Reformat an avis models JSON file.
+func (m *FormatModule) AvisModels(inputPath, outputPath string) error {
+	return m.formatRefsFile(inputPath, outputPath, false, nil)
 }
 
 // Reformat a bifrost datasheet JSON file.
