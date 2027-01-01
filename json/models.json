@@ -1121,6 +1121,78 @@
       }
     }
   },
+  "deepseek-v4.1-flash-1017-552b-a16b": {
+    "name": "DeepSeek V4.1 Flash 1017 552B A16B",
+    "home": "https://api-docs.deepseek.com/news/news261017/",
+    "oss": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "specs": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
+    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "cost": {
+      "input": 0.300,
+      "output": 1.200,
+      "cache_read": 0.006
+    },
+    "limit": {
+      "context": 1000000,
+      "output": 384000
+    },
+    "modalities": {
+      "input": ["text", "image"],
+      "output": ["text"]
+    },
+    "deployments": {
+      "avis": {
+        "id": "deepseek-v4-1-flash-1017",
+        "limit": {
+          "context": 1000000,
+          "output": 384000
+        }
+      },
+      "openrouter": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "limit": {
+          "context": 1000000,
+          "output": 384000
+        }
+      }
+    }
+  },
+  "deepseek-v4.1-flash-1214-552b-a16b": {
+    "name": "DeepSeek V4.1 Flash 1214 552B A16B",
+    "home": "https://api-docs.deepseek.com/news/news261214/",
+    "oss": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "specs": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
+    "capabilities": ["function_call", "reasoning", "structured", "temperature", "tool_choice", "vision"],
+    "cost": {
+      "input": 0.300,
+      "output": 1.200,
+      "cache_read": 0.006
+    },
+    "limit": {
+      "context": 1000000,
+      "output": 384000
+    },
+    "modalities": {
+      "input": ["text", "image"],
+      "output": ["text"]
+    },
+    "deployments": {
+      "avis": {
+        "id": "deepseek-v4-1-flash-1214",
+        "limit": {
+          "context": 1000000,
+          "output": 384000
+        }
+      },
+      "openrouter": {
+        "id": "deepseek/deepseek-v4.1-flash-1214",
+        "limit": {
+          "context": 1000000,
+          "output": 384000
+        }
+      }
+    }
+  },
   "exaone-4-1b": {
     "name": "EXAONE 4.0 1.2B",
     "home": "https://www.lgresearch.ai/exaone",
