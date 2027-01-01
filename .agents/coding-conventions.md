@@ -2,147 +2,150 @@
 
 ## General
 
-The principles below are for all languages. They use camelCase for demonstration purposes; adapt casing to the language's style.
+The principles below are for all languages. Their examples use camelCase; adapt casing to the language's style.
+
+When a language's established idiom contradicts a principle below, follow the idiom even when its section doesn't name it (e.g. PowerShell's `-Force` switch parameter).
 
 ### Formats
 
-- Let the project's formatter own the format: run it when the project define an formatter or linter, its check must report no files.
-- Keep file content reads top-down: high-level intent first, details descending (newspaper metaphor).
-- Keep related things close: declarations near first use, callers near callees.
-- Always brace control-flow bodies (if/else, for, while, do, switch, when) even for a single statement; never rely on brace-less bodies.
-- Start every code file, including test files, with the license header defined in [license-header.md](license-header.md).
+- Let the project's formatter own the format: run the formatter declared in [context.md's Supporting Tools](../.attunic/context.md#supporting-tools), if any; its check mode must report no file to change.
+- Follow `.editorconfig` for indentation, line endings, charset, and final newline; it wins over editor and community defaults (e.g. tab indentation where a language has no official rule).
+- Use ASCII punctuation and straight quotes by default in code, comments, and docs; use non-ASCII characters only where the content requires them (names, quoted text, symbols with no ASCII form, box-drawing in layout trees).
+- Order file content top-down: high-level intent first, details descending; in a code file: file-level constants and variables, then exported identifiers, then private helpers.
+- Keep related things close: local declarations near first use, callers near callees.
+- Start every new code file, including test files, with the license header defined in [license-header.md](license-header.md).
+- Never pad comments or docs outside quoted text with filler (e.g. `simply`, `really`, `in order to`), meaningless words, or a sentence restating the one before it.
 <!-- Project-specific / Formats -->
 
 ### Names
 
 - Use one word per concept across the codebase; never one word for two concepts.
 - Use intention-revealing names: the name says why it exists and what it does, with no mental mapping from a terse abbreviation to a concept.
-- Include units in names where values carry them (e.g. `timeoutMs`, `maxBytes`).
-- Function names: start with a verb, and disclose side effects (`save`, `delete`, `publish`, or `mutate`).
-- Acronyms: stay consistently cased (e.g. `ID`, `URL`, `HTTP`, not `Id`, `Url`, `Http`).
-- Booleans: name as predicates (`isReady`, `hasItems`, `canRetry`).
-- Avoid generic names: (`data`, `manager`, `helper`, `util`, `info`, `result`) when a domain name exists.
-- Avoid noise: names that differ only by noise words or loose abbreviations.
+- Include units in names where the type does not carry them (e.g. `timeoutMs`, `maxBytes`); a value typed as a duration or size needs none.
+- Start the name of a function that performs an action with a verb that discloses its side effects (`save`, `delete`, `publish`, `mutate`); name a side-effect-free accessor for what it returns (`owner`, `totalPrice`).
+- Case acronyms consistently, following the language's convention; never mix forms in one codebase (`userId` beside `userID`).
+- Name booleans as predicates (`isReady`, `hasItems`, `canRetry`), never as negations (`isNotReady`).
+- Never write a vague name (`data`, `info`, `obj`, `temp`, `result`) when a domain name exists; a loop index, a lambda or callback parameter, a caught error, or an established short form may stay short; nothing else may.
+- Never write a bare-verb function with no object (`handle`, `process`); a method's receiver counts as its object (`file.close()`).
+- Never number or version a name instead of replacing the original (`user2`, `dataV2`, `_new`, `_final`, `_copy`).
+- Never suffix a type with a noise word (`Manager`, `Helper`, `Util`) or name it after a verb (`ProcessOrder`).
+- Avoid magic numbers or strings; use a named constant for the meaning, or attach an inline *why* comment.
 <!-- Project-specific / Names -->
 
 ### Packages
 
+- Use the narrowest visibility; export only what another module must use.
+- Name a module for the domain concept it owns; never add to a catch-all `utils`, `helpers`, or `common`.
 <!-- Project-specific / Packages -->
 
 ### Types
 
+- Avoid unnecessary abstraction: introduce an interface, trait, protocol, or abstract base only once two implementations exist; a test double counts as one.
 <!-- Project-specific / Types -->
 
 ### Functions
 
+- Keep functions small, at one level of abstraction; extract a named function instead of nesting another branch or commenting a block.
+- Keep positional parameters to three or fewer; past that, group related values into one parameter object.
+- Prefer early exits for invalid or terminal cases over nested conditionals.
+- Never switch behavior on a boolean parameter; write two functions or take a small enum.
+- Never mutate an input the caller does not expect to change; return a new value instead.
 <!-- Project-specific / Functions -->
 
 ### Comments
 
-- Document every exported identifier (constants, vars, types, methods, functions) with a doc comment.
-- Write comments explaining *why*, not *what*; the code already shows what it does.
-- Cut articles, filler, and hedging; keep IDs, numbers, links, and warnings whole.
-- Keep comments short and concise: they should be one to three lines; longer explanations belong in a doc file the comment points to, or an extracted function.
+- Document every exported identifier with a doc comment stating its contract: what it is or achieves, and what a caller must know.
+- Write inline comments explaining *why*, not *what*.
+- Cut hedging from comments, and articles from inline comments; keep IDs, numbers, links, and warnings whole.
+- Keep inline comments short: one to three lines; longer explanations belong in a doc file the comment points to, or an extracted function.
 - Keep comments up to date with the code: a stale comment is worse than no comment.
 - Keep comments about: non-obvious constraints, legal requirements, algorithmic tradeoffs, external system quirks, warnings of consequences, and TODOs with context and ownership.
-- Delete comment noise: redundant restatements, change journals, attributions, banner or position markers, closing-brace labels, and commented-out code.
-- Never delete or reword comments a tool reads (shebangs, encoding lines, license and SPDX headers, build and compiler directives, suppressions, doctests, generated-file headers). An unexplained suppression is a finding, not a comment to delete.
+- Never write comment noise: redundant restatements, change journals, attributions, banner or position markers, closing-brace labels, and commented-out code.
+- Never walk through the implementation in a doc comment (its steps, branches, or calls) unless a caller depends on it, such as complexity, ordering, or concurrency guarantees; it changes with the body and goes stale.
+- Never delete or reword comments a tool reads (shebangs, encoding lines, license and SPDX headers, build and compiler directives, suppressions, doctests, generated-file headers).
 <!-- Project-specific / Comments -->
 
 ### Errors
 
-- Handle errors explicitly where a meaningful decision can be made.
+- Handle each error once, where a meaningful decision can be made; elsewhere propagate it, and never log and rethrow it at every frame.
 - Wrap errors with original cause and context when propagating.
-- Error strings should be lowercase and not end with punctuation (they're often composed into larger messages).
-- Make retry, fallback, timeout, and cancellation behavior explicit.
-- Never log secrets, tokens, and sensitive data in error messages and logs.
+- Model an expected outcome (not found, declined, empty) as a value, an optional, or a result type, never a sentinel value (`-1`, `""`); reserve the language's error mechanism for genuine failures.
+- Reserve crashes (panic, abort, process exit) for programmer errors the caller cannot act on; never crash library code on an expected failure.
+- Write user-facing error messages as actionable sentences; never expose internals (stack traces, queries, file paths) in them.
 - Never swallow errors or catch broadly without handling, wrapping, or propagating with context.
 <!-- Project-specific / Errors -->
 
+### Concurrency
+
+- Give every concurrent task an owner that can wait for it or cancel it; never start one that nothing can stop.
+- Keep shared mutable state to a minimum; hold a lock as briefly as possible, and never across a suspension point.
+- Cap how many concurrent tasks run at once where their number depends on input; without a cap, a large input can exhaust memory, connections, or the service the tasks call.
+- Treat every suspension point as a place where shared state can change; re-check invariants after it.
+- Never block an event loop or async runtime with blocking I/O or long computation; hand it to an async API, a worker, or a blocking-task pool.
+<!-- Project-specific / Concurrency -->
+
 ## Go
 
-### Formats
+### Go-Formats
 
 - Keep imports sorted and grouped: standard library, then third-party, then local packages, separated by a blank line.
 <!-- Project-specific / Go-Formats -->
 
-### Names
+### Go-Names
 
-- Case marks visibility: MixedCaps (exported) or mixedCaps (unexported); never underscores.
-- Package names: short, lowercase, single word, no underscores or mixedCaps; never `util`, `common`, or `base`.
-- Interface names: prefer the `-er` suffix for single-method interfaces (e.g. `Reader`, `Closer`); never an `I` prefix.
-- Avoid stuttering: don't repeat the package name in exported identifiers (e.g. `log.Logger`, not `log.LogLogger`).
-- Receiver names: short (one or two letters) and identical across every method of the type.
-- Getters: name after the value returned, without a `Get` prefix (e.g. `Owner`, not `GetOwner`).
-- Never write a vague name (`data`, `info`, `obj`, `ret`), a bare-verb function with no object (`handle`, `process`), or a numbered or versioned name (`user2`, `dataV2`).
-- Never suffix a type with a noise word (`Manager`, `Helper`, `Util`) or name it after a verb (`ProcessOrder`).
+- Use MixedCaps (exported) or mixedCaps (unexported), since case marks visibility; never underscores.
+- Name packages short, lowercase, and single-word, with no underscores or mixedCaps; never `util`, `common`, or `base`.
+- Name a getter after the value it returns, without a `Get` prefix (e.g. `Owner`, not `GetOwner`).
+- Keep receiver names short (one or two letters) and identical across every method of the type.
+- Keep an initialism in one case throughout (`ID`, `URL`, `HTTP`), e.g. `userID`, `ServeHTTP`; never `userId` or `ServeHttp`.
+- Prefer the `-er` suffix for a single-method interface (e.g. `Reader`, `Closer`); never an `I` prefix.
+- Never repeat the package name in an exported identifier (e.g. `log.Logger`, not `log.LogLogger`).
 <!-- Project-specific / Go-Names -->
 
-### Packages
+### Go-Packages
 
-- Default to unexported; export only the names another package must call.
-- Keep one package per directory; never split a single package's files across unrelated directories.
-- Never add to a `utils` or `common` package; name the concept the code implements.
 - Keep `init()` to registration only; never reach out to a database, file, or network from one.
 <!-- Project-specific / Go-Packages -->
 
-### Types
+### Go-Types
 
-- Accept an interface as a parameter, return a concrete struct; declare the interface at the consumer that needs it, never beside the implementation.
+- Accept an interface as a parameter, return a concrete type, and declare the interface at the consumer that needs it; return an interface, or declare it beside its implementations, only where the interface is itself the product (e.g. `hash.Hash`).
 - Guard a type whose zero value is unsafe to use behind a constructor (`NewX`); document the zero value when it is safe.
 <!-- Project-specific / Go-Types -->
 
-### Functions
+### Go-Functions
 
-- Keep exported functions to a handful of parameters; past three related values, group them into a struct.
-- Never switch behavior on a `bool` parameter; write two functions or a small typed enum instead.
+- Keep the success path unindented and last, returning early on each error or unmet precondition.
 - Use named returns only to document a short function's intent, never to smuggle a late, hidden mutation.
 <!-- Project-specific / Go-Functions -->
 
-### Comments
+### Go-Comments
 
-- Refer to [Go doc conventions](https://go.dev/doc/comment) for specific convention.
+- Refer to [Go doc conventions](https://go.dev/doc/comment).
 - State a package's purpose once, in its doc comment; do not restate it per file.
 <!-- Project-specific / Go-Comments -->
 - Start function comment with a plural form verb, and summary the intent so a quick glance can understand what it does.
 
-### Errors
+### Go-Errors
 
 - Wrap with context and keep the cause: `fmt.Errorf("loading order %s: %w", id, err)`.
 - Compare with `errors.Is` and extract with `errors.As`; never compare an error's `.Error()` string.
 - Return `(T, error)` rather than a sentinel zero value standing in for failure.
-- Never panic for an expected failure in library code; reserve `panic` for a programmer error the caller cannot act on.
-- Check every returned error where it is returned; assigning one to `_` outside a test is a defect, not a shortcut.
+- Report an expected miss with the comma-ok form `(T, bool)` when absence is the only other outcome, and with an exported sentinel error (`ErrNotFound`) matched by `errors.Is` when the call can also fail for other reasons.
+- Write error strings lowercase, without trailing punctuation; they are composed into larger messages.
+- Check every returned error where it is returned; assigning one to `_` outside a test is a defect, unless the call is documented never to fail (e.g. `(*bytes.Buffer).Write`) and a comment says so.
 <!-- Project-specific / Go-Errors -->
 
-### Tests
-
-- Write table-driven tests with `t.Run(tt.name, func(t *testing.T) {...})`; name each case for behavior, not the input shape.
-- Call `t.Helper()` in every test helper so a failure reports the caller's line.
-- Run with `-race` whenever a test touches a goroutine or shared state; a flake there is a bug to fix, not noise to rerun.
-- Reach for `t.Parallel()` only once a test's fixtures are verified independent of its siblings'.
-<!-- Project-specific / Go-Tests -->
-
-### Concurrency
+### Go-Concurrency
 
 - Give every goroutine an owner for its shutdown; never start one with `go func() { ... }()` and no way to wait for or cancel it.
 - Take `context.Context` as the first parameter and check `ctx.Done()`/`ctx.Err()` on any path that can block; never store it on a struct field.
-- Use `errgroup.Group` for goroutines that share a lifetime and must fail together, rather than a `sync.WaitGroup` plus a hand-rolled error slice.
-- The sender closes a channel, never the receiver; closing one with a live sender still writing to it panics.
-- Keep package-level state immutable; mutable package state read or written from more than one goroutine is a defect.
-- Since Go 1.22 each `for` iteration owns its own loop variables; add a `v := v` capture only when the module still targets an older Go version.
+- Run goroutines that share a lifetime and must fail together under one group that waits for all and returns the first error, rather than a `sync.WaitGroup` plus a hand-rolled error slice.
+- Close a channel from the sender, never the receiver; closing one with a live sender still writing to it panics.
+- Keep package-level state immutable once `init()` has run; guard state that must change later with a lock or one owning goroutine, since unguarded mutable state shared by goroutines is a data race.
+- Copy a loop variable (`v := v`) only where the `go` directive in `go.mod` still selects one variable shared by every iteration; otherwise each iteration already owns its own.
 <!-- Project-specific / Go-Concurrency -->
-
-### Smells
-
-- A `util` or `common` package that keeps absorbing unrelated helpers.
-- Package-level mutable state read or written from more than one goroutine.
-- An `init()` that reaches out to a database, file, or network instead of only registering something.
-- A `context.Context` stored on a struct field instead of threaded through as a parameter.
-- An error compared by its formatted string instead of `errors.Is`/`errors.As`.
-- A wide interface declared next to its one implementation, instead of the small one its consumer needs.
-<!-- Project-specific / Go-Smells -->
 
 ## Project-specific
 
-<!-- Project-specific -->
+<!-- Project-specific / Project-specific -->
