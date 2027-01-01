@@ -109,15 +109,15 @@ func TestLoadImageModels(t *testing.T) {
 		t.Error("expected output_cost_per_image to be absent")
 	}
 
-	canvas := models["bedrock/amazon.nova-canvas-v1:0"]
-	if canvas.Provider != "bedrock" {
-		t.Errorf("expected provider 'bedrock', got '%s'", canvas.Provider)
+	qwen := models["openrouter/qwen/qwen-image-3"]
+	if qwen.Provider != "openrouter" {
+		t.Errorf("expected provider 'openrouter', got '%s'", qwen.Provider)
 	}
-	if canvas.ImageOutputCost == nil || *canvas.ImageOutputCost != 0.06 {
-		t.Errorf("expected output_cost_per_image 0.06, got %v", canvas.ImageOutputCost)
+	if qwen.ImageOutputCost == nil || *qwen.ImageOutputCost != 0.003 {
+		t.Errorf("expected output_cost_per_image 0.003, got %v", qwen.ImageOutputCost)
 	}
-	if canvas.MaxInputTokens == nil || *canvas.MaxInputTokens != 2600 {
-		t.Errorf("expected max_input_tokens 2600, got %v", canvas.MaxInputTokens)
+	if qwen.MaxInputTokens == nil || *qwen.MaxInputTokens != 65536 {
+		t.Errorf("expected max_input_tokens 65536, got %v", qwen.MaxInputTokens)
 	}
 }
 
